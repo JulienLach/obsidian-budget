@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+	addCommonBlock,
+	addItem,
+	addPerson,
+	removeCommonBlock,
+	removeItem,
+	removePerson,
+	updateItemAmount,
+	updateItemLabel,
+} from "../src/budgetMutations";
+import { BudgetData } from "../src/types";
+
+function baseData(): BudgetData {
+	return {
+		people: [
+			{
+				id: "alice",
+				name: "Alice",
+				color: "#4f8ef7",
+				income: [{ label: "Salaire", amount: 2000 }],
+				expenses: [{ label: "Loyer", amount: 600, cc: true }],
+				savings: [{ label: "Épargne", amount: 300 }],
+			},
+		],
+		commonBlocks: [{ title: "Frais annuels", items: [{ label: "CT", amount: 35 }] }],
+	};
+}
+
+describe("updateItemAmount / updateItemLabel", () => {
+	it("modifie le montant d'un poste d'une personne sans muter l'original", () => {
+		const data = baseData();
+		const next = updateItemAmount(data, { kind: "personItem", section: "income", personId: "alice", index: 0 }, 2500);
+
+		expect(next.people[0].income[0].amount).toBe(2500);
+		expect(data.people[0].income[0].amount).toBe(2000);
+	});
+
+	it("modifie le libellé d'un poste commun", () => {
+		const data = baseData();
+		const next = updateItemLabel(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 }, "Contrôle technique");
+
+		expect(next.commonBlocks[0].items[0].label).toBe("Contrôle technique");
+	});
+
+	it("préserve le badge cc lors d'une modification de montant", () => {
+		const data = baseData();
+		const next = updateItemAmount(data, { kind: "personItem", section: "expenses", personId: "alice", index: 0 }, 650);
+
+		expect(next.people[0].expenses[0].cc).toBe(true);
+	});
+});
+
+describe("removeItem", () => {
+	it("retire un poste d'une personne", () => {
+		const data = baseData();
+		const next = removeItem(data, { kind: "personItem", section: "savings", personId: "alice", index: 0 });
+
+		expect(next.people[0].savings).toEqual([]);
+	});
+
+	it("retire un poste d'un bloc commun", () => {
+		const data = baseData();
+		const next = removeItem(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 });
+
+		expect(next.commonBlocks[0].items).toEqual([]);
+	});
+});
+
+describe("addItem", () => {
+	it("ajoute un poste à une section d'une personne", () => {
+		const data = baseData();
+		const next = addItem(data, { kind: "personItem", section: "income", personId: "alice" }, { label: "Prime", amount: 100 });
+
+		expect(next.people[0].income).toHaveLength(2);
+		expect(next.people[0].income[1]).toEqual({ label: "Prime", amount: 100 });
+	});
+
+	it("ajoute un poste à un bloc commun", () => {
+		const data = baseData();
+		const next = addItem(data, { kind: "commonItem", blockIndex: 0 }, { label: "Révision", amount: 300 });
+
+		expect(next.commonBlocks[0].items).toHaveLength(2);
+	});
+});
+
+describe("addPerson / removePerson", () => {
+	it("ajoute une personne", () => {
+		const data = baseData();
+		const next = addPerson(data, { id: "bob", name: "Bob", color: "#ff0000", income: [], expenses: [], savings: [] });
+
+		expect(next.people).toHaveLength(2);
+	});
+
+	it("retire une personne par id", () => {
+		const data = baseData();
+		const next = removePerson(data, "alice");
+
+		expect(next.people).toEqual([]);
+	});
+});
+
+describe("addCommonBlock / removeCommonBlock", () => {
+	it("ajoute un bloc commun", () => {
+		const data = baseData();
+		const next = addCommonBlock(data, { title: "Investissements", items: [] });
+
+		expect(next.commonBlocks).toHaveLength(2);
+	});
+
+	it("retire un bloc commun par index", () => {
+		const data = baseData();
+		const next = removeCommonBlock(data, 0);
+
+		expect(next.commonBlocks).toEqual([]);
+	});
+});

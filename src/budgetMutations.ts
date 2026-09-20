@@ -1,0 +1,100 @@
+import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person } from "./types";
+
+function replaceAt<T>(items: T[], index: number, updater: (item: T) => T): T[] {
+	return items.map((item, i) => (i === index ? updater(item) : item));
+}
+
+function removeAt<T>(items: T[], index: number): T[] {
+	return items.filter((_, i) => i !== index);
+}
+
+function withPersonItems(person: Person, section: ItemSection, transform: (items: LineItem[]) => LineItem[]): Person {
+	switch (section) {
+		case "income":
+			return { ...person, income: transform(person.income) };
+		case "savings":
+			return { ...person, savings: transform(person.savings) };
+		case "expenses":
+			return { ...person, expenses: transform(person.expenses) as ExpenseItem[] };
+	}
+}
+
+function withPerson(data: BudgetData, personId: string, transform: (person: Person) => Person): BudgetData {
+	return {
+		...data,
+		people: data.people.map((person) => (person.id === personId ? transform(person) : person)),
+	};
+}
+
+function withCommonBlockItems(data: BudgetData, blockIndex: number, transform: (items: LineItem[]) => LineItem[]): BudgetData {
+	return {
+		...data,
+		commonBlocks: data.commonBlocks.map((block, index) =>
+			index === blockIndex ? { ...block, items: transform(block.items) } : block
+		),
+	};
+}
+
+export function updateItemAmount(data: BudgetData, location: ItemLocation, amount: number): BudgetData {
+	if (location.kind === "personItem") {
+		return withPerson(data, location.personId, (person) =>
+			withPersonItems(person, location.section, (items) =>
+				replaceAt(items, location.index, (item) => ({ ...item, amount }))
+			)
+		);
+	}
+	return withCommonBlockItems(data, location.blockIndex, (items) =>
+		replaceAt(items, location.itemIndex, (item) => ({ ...item, amount }))
+	);
+}
+
+export function updateItemLabel(data: BudgetData, location: ItemLocation, label: string): BudgetData {
+	if (location.kind === "personItem") {
+		return withPerson(data, location.personId, (person) =>
+			withPersonItems(person, location.section, (items) =>
+				replaceAt(items, location.index, (item) => ({ ...item, label }))
+			)
+		);
+	}
+	return withCommonBlockItems(data, location.blockIndex, (items) =>
+		replaceAt(items, location.itemIndex, (item) => ({ ...item, label }))
+	);
+}
+
+export function removeItem(data: BudgetData, location: ItemLocation): BudgetData {
+	if (location.kind === "personItem") {
+		return withPerson(data, location.personId, (person) =>
+			withPersonItems(person, location.section, (items) => removeAt(items, location.index))
+		);
+	}
+	return withCommonBlockItems(data, location.blockIndex, (items) => removeAt(items, location.itemIndex));
+}
+
+export type AddItemTarget =
+	| { kind: "personItem"; section: ItemSection; personId: string }
+	| { kind: "commonItem"; blockIndex: number };
+
+export function addItem(data: BudgetData, target: AddItemTarget, item: LineItem): BudgetData {
+	if (target.kind === "personItem") {
+		return withPerson(data, target.personId, (person) =>
+			withPersonItems(person, target.section, (items) => [...items, item])
+		);
+	}
+	return withCommonBlockItems(data, target.blockIndex, (items) => [...items, item]);
+}
+
+export function addPerson(data: BudgetData, person: Person): BudgetData {
+	return { ...data, people: [...data.people, person] };
+}
+
+export function removePerson(data: BudgetData, personId: string): BudgetData {
+	return { ...data, people: data.people.filter((person) => person.id !== personId) };
+}
+
+export function addCommonBlock(data: BudgetData, block: CommonBlock): BudgetData {
+	return { ...data, commonBlocks: [...data.commonBlocks, block] };
+}
+
+export function removeCommonBlock(data: BudgetData, blockIndex: number): BudgetData {
+	return { ...data, commonBlocks: data.commonBlocks.filter((_, index) => index !== blockIndex) };
+}
