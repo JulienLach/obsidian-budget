@@ -1,0 +1,20 @@
+{
+  "name": "obsidian-budget-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard de budget prévisionnel fixe, rendu directement dans une note Obsidian.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.19.11",
+    "obsidian": "^1.5.7",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "budget-dashboard",
+  "name": "Budget Dashboard",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Affiche un budget prévisionnel fixe (plusieurs personnes + frais communs) sous forme de dashboard visuel éditable, directement dans une note.",
+  "author": "Julien",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}
