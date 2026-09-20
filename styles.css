@@ -6,11 +6,15 @@
 
 /* Ignore la longueur de ligne lisible uniquement sur les notes qui contiennent
    un dashboard budget, sans affecter les autres notes du vault.
-   Sélecteurs internes vérifiés (classes réelles ajoutées par Obsidian quand
-   le réglage "longueur de ligne lisible" est actif) : .markdown-preview-view
-   en mode lecture, .markdown-source-view.mod-cm6 en mode édition/live preview. */
-.markdown-preview-view.is-readable-line-width:has(.budget-dashboard) .markdown-preview-sizer,
-.markdown-source-view.mod-cm6.is-readable-line-width:has(.budget-dashboard) .cm-sizer {
+   Cible tous les conteneurs internes qui peuvent porter la contrainte de
+   largeur, en mode lecture (.markdown-preview-sizer) et en mode édition/live
+   preview CodeMirror 6 (.cm-sizer, .cm-content, .cm-line) — sans dépendre du
+   nom exact de la classe que le réglage ajoute (elle peut varier selon la
+   version d'Obsidian), pour rester robuste. */
+.markdown-preview-sizer:has(.budget-dashboard),
+.cm-sizer:has(.budget-dashboard),
+.cm-content:has(.budget-dashboard),
+.cm-line:has(.budget-dashboard) {
 	max-width: unset !important;
 }
 
