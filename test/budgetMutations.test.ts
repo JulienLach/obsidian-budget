@@ -115,3 +115,45 @@ describe("addCommonBlock / removeCommonBlock", () => {
 		expect(next.commonBlocks).toEqual([]);
 	});
 });
+
+describe("Edge cases: out-of-range and non-existent IDs", () => {
+	it("updateItemAmount with out-of-range index returns data unchanged", () => {
+		const data = baseData();
+		const next = updateItemAmount(data, { kind: "personItem", section: "income", personId: "alice", index: 999 }, 2500);
+
+		expect(next).toEqual(data);
+		expect(next.people[0].income[0].amount).toBe(2000);
+	});
+
+	it("removeItem with non-existent personId returns data unchanged", () => {
+		const data = baseData();
+		const next = removeItem(data, { kind: "personItem", section: "income", personId: "nonexistent", index: 0 });
+
+		expect(next).toEqual(data);
+		expect(next.people[0].income).toHaveLength(1);
+	});
+
+	it("addItem targeting non-existent blockIndex silently drops item", () => {
+		const data = baseData();
+		const next = addItem(data, { kind: "commonItem", blockIndex: 999 }, { label: "Ghost", amount: 100 });
+
+		expect(next).toEqual(data);
+		expect(next.commonBlocks[0].items).toHaveLength(1);
+	});
+
+	it("addItem targeting non-existent personId silently drops item", () => {
+		const data = baseData();
+		const next = addItem(data, { kind: "personItem", section: "income", personId: "nonexistent" }, { label: "Ghost", amount: 100 });
+
+		expect(next).toEqual(data);
+		expect(next.people).toHaveLength(1);
+	});
+
+	it("updateItemLabel with out-of-range itemIndex returns common block unchanged", () => {
+		const data = baseData();
+		const next = updateItemLabel(data, { kind: "commonItem", blockIndex: 0, itemIndex: 999 }, "New Label");
+
+		expect(next.commonBlocks[0].items).toEqual(data.commonBlocks[0].items);
+		expect(next.commonBlocks[0].items[0].label).toBe("CT");
+	});
+});
