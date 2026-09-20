@@ -4,6 +4,13 @@
 	gap: 1rem;
 }
 
+/* Ignore la longueur de ligne lisible uniquement sur les notes qui contiennent
+   un dashboard budget, sans affecter les autres notes du vault. */
+.markdown-source-view:has(.budget-dashboard),
+.markdown-reading-view:has(.budget-dashboard) {
+	--file-line-width: 100%;
+}
+
 .budget-dashboard__columns {
 	display: flex;
 	flex-wrap: wrap;
