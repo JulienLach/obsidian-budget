@@ -1,0 +1,88 @@
+import { App, MarkdownPostProcessorContext, TFile } from "obsidian";
+import {
+	AddItemTarget,
+	addCommonBlock,
+	addItem,
+	addPerson,
+	removeCommonBlock,
+	removeItem,
+	removePerson,
+	updateItemAmount,
+	updateItemLabel,
+} from "./budgetMutations";
+import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
+import { renderDashboard } from "./dashboardRenderer";
+import { BudgetData, ItemLocation, LineItem, Person } from "./types";
+
+let personCounter = 0;
+
+function createEmptyPerson(): Person {
+	personCounter += 1;
+	return {
+		id: `personne-${Date.now()}-${personCounter}`,
+		name: "Nouvelle personne",
+		color: "#4f8ef7",
+		income: [],
+		expenses: [],
+		savings: [],
+	};
+}
+
+function createEmptyLineItem(): LineItem {
+	return { label: "Nouveau poste", amount: 0 };
+}
+
+export function renderBudgetDashboardBlock(
+	app: App,
+	source: string,
+	el: HTMLElement,
+	ctx: MarkdownPostProcessorContext
+): void {
+	let data: BudgetData;
+	try {
+		data = parseBudgetBlock(source);
+	} catch (error) {
+		renderParseError(el, error as BudgetParseError, source);
+		return;
+	}
+
+	const persist = async (next: BudgetData): Promise<void> => {
+		const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+		if (!(file instanceof TFile)) return;
+
+		const section = ctx.getSectionInfo(el);
+		if (!section) return;
+
+		await app.vault.process(file, (content) =>
+			replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
+		);
+	};
+
+	const rerender = (next: BudgetData): void => {
+		data = next;
+		draw();
+		void persist(next);
+	};
+
+	const draw = (): void => {
+		renderDashboard(el, data, {
+			onAmountChange: (location: ItemLocation, amount: number) => rerender(updateItemAmount(data, location, amount)),
+			onLabelChange: (location: ItemLocation, label: string) => rerender(updateItemLabel(data, location, label)),
+			onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
+			onAddItem: (target: AddItemTarget) => rerender(addItem(data, target, createEmptyLineItem())),
+			onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
+			onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
+			onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
+			onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
+		});
+	};
+
+	draw();
+}
+
+function renderParseError(el: HTMLElement, error: BudgetParseError, source: string): void {
+	el.empty();
+	el.addClass("budget-dashboard-error");
+	el.createDiv({ text: `Impossible d'afficher le dashboard : ${error.message}` });
+	el.createEl("pre", { text: source });
+}
