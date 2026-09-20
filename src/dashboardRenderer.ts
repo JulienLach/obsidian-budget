@@ -1,6 +1,10 @@
 import { AddItemTarget } from "./budgetMutations";
-import { computeSynthesis } from "./budgetMath";
+import { computeSynthesis, sumLineItems } from "./budgetMath";
 import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person } from "./types";
+
+function preventFocusLoss(button: HTMLElement): void {
+	button.addEventListener("mousedown", (event) => event.preventDefault());
+}
 
 export interface DashboardCallbacks {
 	onAmountChange: (location: ItemLocation, amount: number) => void;
@@ -33,6 +37,7 @@ export function renderDashboard(container: HTMLElement, data: BudgetData, callba
 		cls: "budget-dashboard__add-person",
 		text: "+ Ajouter une personne",
 	});
+	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
 
 	renderCommonColumn(container, data.commonBlocks, callbacks);
@@ -40,11 +45,14 @@ export function renderDashboard(container: HTMLElement, data: BudgetData, callba
 
 function renderPersonColumn(parent: HTMLElement, person: Person, callbacks: DashboardCallbacks): void {
 	const column = parent.createDiv({ cls: "budget-dashboard__person" });
-	column.style.setProperty("--budget-person-color", person.color);
+	if (CSS.supports("color", person.color)) {
+		column.style.setProperty("--budget-person-color", person.color);
+	}
 
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
 	header.createSpan({ text: person.name });
 	const removeButton = header.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
+	preventFocusLoss(removeButton);
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
 	(["income", "expenses", "savings"] as ItemSection[]).forEach((section) => {
@@ -64,10 +72,11 @@ function renderSection(column: HTMLElement, person: Person, section: ItemSection
 		renderItemRow(sectionEl, item, location, callbacks);
 	});
 
-	const total = items.reduce((sum, item) => sum + item.amount, 0);
+	const total = sumLineItems(items);
 	sectionEl.createDiv({ cls: "budget-dashboard__total", text: `Total : ${formatAmount(total)}` });
 
 	const addButton = sectionEl.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
+	preventFocusLoss(addButton);
 	addButton.addEventListener("click", () => callbacks.onAddItem({ kind: "personItem", section, personId: person.id }));
 }
 
@@ -82,6 +91,7 @@ function renderItemRow(sectionEl: HTMLElement, item: LineItem, location: ItemLoc
 	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount));
 
 	const removeButton = row.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
+	preventFocusLoss(removeButton);
 	removeButton.addEventListener("click", () => callbacks.onRemoveItem(location));
 }
 
@@ -106,6 +116,7 @@ function renderCommonColumn(container: HTMLElement, blocks: CommonBlock[], callb
 		const header = blockEl.createDiv({ cls: "budget-dashboard__block-header" });
 		header.createSpan({ text: block.title });
 		const removeBlockButton = header.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
+		preventFocusLoss(removeBlockButton);
 		removeBlockButton.addEventListener("click", () => callbacks.onRemoveCommonBlock(blockIndex));
 
 		block.items.forEach((item, itemIndex) => {
@@ -114,10 +125,12 @@ function renderCommonColumn(container: HTMLElement, blocks: CommonBlock[], callb
 		});
 
 		const addItemButton = blockEl.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
+		preventFocusLoss(addItemButton);
 		addItemButton.addEventListener("click", () => callbacks.onAddItem({ kind: "commonItem", blockIndex }));
 	});
 
 	const addBlockButton = column.createEl("button", { cls: "budget-dashboard__add-block", text: "+ Ajouter un bloc" });
+	preventFocusLoss(addBlockButton);
 	addBlockButton.addEventListener("click", () => callbacks.onAddCommonBlock());
 }
 
