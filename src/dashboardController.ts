@@ -46,16 +46,21 @@ export function renderBudgetDashboardBlock(
 		return;
 	}
 
-	const persist = async (next: BudgetData): Promise<void> => {
-		const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-		if (!(file instanceof TFile)) return;
+	let pending: Promise<void> = Promise.resolve();
 
-		const section = ctx.getSectionInfo(el);
-		if (!section) return;
+	const persist = (next: BudgetData): Promise<void> => {
+		pending = pending.catch(() => {}).then(async () => {
+			const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+			if (!(file instanceof TFile)) return;
 
-		await app.vault.process(file, (content) =>
-			replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
-		);
+			const section = ctx.getSectionInfo(el);
+			if (!section) return;
+
+			await app.vault.process(file, (content) =>
+				replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
+			);
+		});
+		return pending;
 	};
 
 	const rerender = (next: BudgetData): void => {
