@@ -1,4 +1,4 @@
-import { App, MarkdownPostProcessorContext, TFile } from "obsidian";
+import { App, MarkdownPostProcessorContext, Notice, TFile } from "obsidian";
 import {
 	AddItemTarget,
 	addCommonBlock,
@@ -51,14 +51,26 @@ export function renderBudgetDashboardBlock(
 	const persist = (next: BudgetData): Promise<void> => {
 		pending = pending.catch(() => {}).then(async () => {
 			const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-			if (!(file instanceof TFile)) return;
+			if (!(file instanceof TFile)) {
+				new Notice("Budget Dashboard : impossible de retrouver la note pour enregistrer les modifications.");
+				return;
+			}
 
 			const section = ctx.getSectionInfo(el);
-			if (!section) return;
+			if (!section) {
+				new Notice(
+					"Budget Dashboard : impossible de localiser le bloc dans la note (note renommée, aperçu, ou bloc intégré ailleurs) ; modification non enregistrée."
+				);
+				return;
+			}
 
-			await app.vault.process(file, (content) =>
-				replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
-			);
+			try {
+				await app.vault.process(file, (content) =>
+					replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
+				);
+			} catch (error) {
+				new Notice(`Budget Dashboard : échec de l'enregistrement — ${(error as Error).message}`);
+			}
 		});
 		return pending;
 	};

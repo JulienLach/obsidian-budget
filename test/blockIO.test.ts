@@ -4,6 +4,7 @@ import {
 	parseBudgetBlock,
 	replaceBlockContent,
 	serializeBudgetData,
+	StaleBlockError,
 } from "../src/blockIO";
 import { BudgetData } from "../src/types";
 
@@ -47,6 +48,58 @@ describe("parseBudgetBlock", () => {
 	it("lève une BudgetParseError si la racine n'est pas un objet", () => {
 		expect(() => parseBudgetBlock("[]")).toThrow(BudgetParseError);
 	});
+
+	it("attribue des ids distincts et non vides à des personnes sans id ou avec un id dupliqué", () => {
+		const data = parseBudgetBlock(
+			JSON.stringify({
+				people: [{ name: "A" }, { name: "B" }],
+			})
+		);
+
+		expect(data.people).toHaveLength(2);
+		expect(data.people[0].id.length).toBeGreaterThan(0);
+		expect(data.people[1].id.length).toBeGreaterThan(0);
+		expect(data.people[0].id).not.toBe(data.people[1].id);
+	});
+
+	it("préserve un champ ajouté à la main sur un item après un aller-retour parse/serialize/parse", () => {
+		const raw = JSON.stringify({
+			people: [
+				{
+					id: "alice",
+					name: "Alice",
+					color: "#4f8ef7",
+					income: [{ label: "Salaire", amount: 2000, note: "annuel" }],
+					expenses: [],
+					savings: [],
+				},
+			],
+			commonBlocks: [],
+		});
+
+		const roundTripped = parseBudgetBlock(serializeBudgetData(parseBudgetBlock(raw)));
+
+		expect((roundTripped.people[0].income[0] as unknown as { note: string }).note).toBe("annuel");
+	});
+
+	it("supprime la clé cc quand elle vaut explicitement false", () => {
+		const data = parseBudgetBlock(
+			JSON.stringify({
+				people: [
+					{
+						id: "alice",
+						name: "Alice",
+						color: "#4f8ef7",
+						income: [],
+						expenses: [{ label: "Loyer", amount: 600, cc: false }],
+						savings: [],
+					},
+				],
+			})
+		);
+
+		expect("cc" in data.people[0].expenses[0]).toBe(false);
+	});
 });
 
 describe("serializeBudgetData", () => {
@@ -85,5 +138,17 @@ describe("replaceBlockContent", () => {
 		expect(result).toBe(
 			["# Note", "```budget-dashboard", "{", '  "people": []', "}", "```", "Fin de note"].join("\n")
 		);
+	});
+
+	it("lève une StaleBlockError si les lignes indiquées ne pointent plus sur les fences", () => {
+		const fullText = [
+			"# Note",
+			"```budget-dashboard",
+			'{"people":[]}',
+			"```",
+			"Fin de note",
+		].join("\n");
+
+		expect(() => replaceBlockContent(fullText, 2, 4, '{\n  "people": []\n}')).toThrow(StaleBlockError);
 	});
 });
