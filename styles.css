@@ -4,17 +4,18 @@
 	gap: 1rem;
 }
 
-/* Ignore la longueur de ligne lisible uniquement sur les notes qui contiennent
-   un dashboard budget, sans affecter les autres notes du vault.
-   Cible tous les conteneurs internes qui peuvent porter la contrainte de
-   largeur, en mode lecture (.markdown-preview-sizer) et en mode édition/live
-   preview CodeMirror 6 (.cm-sizer, .cm-content, .cm-line) — sans dépendre du
-   nom exact de la classe que le réglage ajoute (elle peut varier selon la
-   version d'Obsidian), pour rester robuste. */
-.markdown-preview-sizer:has(.budget-dashboard),
-.cm-sizer:has(.budget-dashboard),
-.cm-content:has(.budget-dashboard),
-.cm-line:has(.budget-dashboard) {
+/* Élargit la note uniquement quand elle contient un dashboard budget, sans
+   affecter les autres notes. En Live Preview, Obsidian limite les blocs de
+   code rendus (.cm-embed-block) à 88% de large — .cm-lang-budget-dashboard
+   est la classe qu'Obsidian ajoute spécifiquement pour notre langage de bloc
+   (vérifié via inspection du DOM réel, pas une supposition). En mode
+   Lecture, c'est .markdown-preview-sizer qui contraint la largeur. */
+.cm-embed-block.cm-lang-budget-dashboard {
+	max-width: unset !important;
+	width: 100% !important;
+}
+
+.markdown-preview-sizer:has(.budget-dashboard) {
 	max-width: unset !important;
 }
 
