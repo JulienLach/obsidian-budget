@@ -14,7 +14,7 @@ export interface DashboardCallbacks {
 	onAddPerson: () => void;
 	onRemovePerson: (personId: string) => void;
 	onColorChange: (personId: string, color: string) => void;
-	onCCChange: (location: ItemLocation, cc: boolean) => void;
+	onCCChange: (location: ItemLocation, cc: boolean, keepEditing?: boolean) => void;
 	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
@@ -196,7 +196,7 @@ function renderItemRow(
 	}
 
 	const ccControl = isExpense
-		? { checked: isCC, onChange: (checked: boolean) => callbacks.onCCChange(location, checked) }
+		? { checked: isCC, onChange: (checked: boolean) => callbacks.onCCChange(location, checked, true) }
 		: undefined;
 
 	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), ccControl, autoEdit);

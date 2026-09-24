@@ -19,6 +19,13 @@ import { BudgetData, ItemLocation, LineItem, Person } from "./types";
 
 let personCounter = 0;
 
+// Chaque écriture (persist) fait qu'Obsidian ré-analyse la note et rappelle
+// renderBudgetDashboardBlock avec une toute nouvelle instance, sans mémoire
+// de l'édition en cours dans l'ancienne. On garde donc l'intention "garder
+// cette ligne ouverte" ici, hors de toute closure d'instance, pour qu'elle
+// survive à ce ré-affichage externe et pas seulement au rendu local immédiat.
+const pendingAutoEditByPath = new Map<string, ItemLocation>();
+
 function createEmptyPerson(): Person {
 	personCounter += 1;
 	return {
@@ -62,7 +69,8 @@ export function renderBudgetDashboardBlock(
 	}
 
 	let pending: Promise<void> = Promise.resolve();
-	let pendingAutoEdit: ItemLocation | null = null;
+	let pendingAutoEdit: ItemLocation | null = pendingAutoEditByPath.get(ctx.sourcePath) ?? null;
+	pendingAutoEditByPath.delete(ctx.sourcePath);
 
 	const persist = (next: BudgetData): Promise<void> => {
 		pending = pending.catch(() => {}).then(async () => {
@@ -109,14 +117,29 @@ export function renderBudgetDashboardBlock(
 				onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
 				onAddItem: (target: AddItemTarget) => {
 					const next = addItem(data, target, createEmptyLineItem());
-					pendingAutoEdit = locationOfNewItem(next, target);
+					const location = locationOfNewItem(next, target);
+					pendingAutoEdit = location;
+					pendingAutoEditByPath.set(ctx.sourcePath, location);
 					rerender(next);
 				},
 				onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
 				onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
 				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
-				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
-			onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
+				onCCChange: (location: ItemLocation, cc: boolean, keepEditing?: boolean) => {
+					const next = updateItemCC(data, location, cc);
+					data = next;
+					if (keepEditing) {
+						// La coche CC n'entre dans aucun total affiché : pas besoin de tout
+						// redessiner (et donc de fermer l'éditeur de libellé en cours) pour
+						// refléter le changement, juste de le persister. On mémorise quand
+						// même l'intention pour le ré-affichage externe qui suivra l'écriture.
+						pendingAutoEditByPath.set(ctx.sourcePath, location);
+						void persist(next);
+					} else {
+						rerender(next);
+					}
+				},
+				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
 				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
 			},
