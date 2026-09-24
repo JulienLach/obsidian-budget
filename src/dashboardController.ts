@@ -8,7 +8,9 @@ import {
 	removeItem,
 	removePerson,
 	updateItemAmount,
+	updateItemCC,
 	updateItemLabel,
+	updatePersonColor,
 } from "./budgetMutations";
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
 import { renderDashboard } from "./dashboardRenderer";
@@ -89,6 +91,8 @@ export function renderBudgetDashboardBlock(
 			onAddItem: (target: AddItemTarget) => rerender(addItem(data, target, createEmptyLineItem())),
 			onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
 			onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
+			onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
+			onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
 			onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
 			onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
 		});

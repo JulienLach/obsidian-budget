@@ -1,6 +1,6 @@
 import { AddItemTarget } from "./budgetMutations";
 import { computeSynthesis, sumLineItems } from "./budgetMath";
-import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person } from "./types";
+import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
 	button.addEventListener("mousedown", (event) => event.preventDefault());
@@ -13,6 +13,8 @@ export interface DashboardCallbacks {
 	onAddItem: (target: AddItemTarget) => void;
 	onAddPerson: () => void;
 	onRemovePerson: (personId: string) => void;
+	onColorChange: (personId: string, color: string) => void;
+	onCCChange: (location: ItemLocation, cc: boolean) => void;
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
 }
@@ -51,7 +53,14 @@ function renderPersonColumn(parent: HTMLElement, person: Person, callbacks: Dash
 
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
 	header.createSpan({ text: person.name });
-	const removeButton = header.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
+
+	const actions = header.createDiv({ cls: "budget-dashboard__person-header-actions" });
+
+	const colorInput = actions.createEl("input", { cls: "budget-dashboard__color-input", type: "color" });
+	colorInput.value = CSS.supports("color", person.color) ? person.color : "#888888";
+	colorInput.addEventListener("input", () => callbacks.onColorChange(person.id, colorInput.value));
+
+	const removeButton = actions.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
 	preventFocusLoss(removeButton);
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
@@ -83,8 +92,12 @@ function renderSection(column: HTMLElement, person: Person, section: ItemSection
 function renderItemRow(sectionEl: HTMLElement, item: LineItem, location: ItemLocation, callbacks: DashboardCallbacks): void {
 	const row = sectionEl.createDiv({ cls: "budget-dashboard__row" });
 
-	if (location.kind === "personItem" && location.section === "expenses" && "cc" in item && (item as { cc?: boolean }).cc) {
-		row.createSpan({ cls: "budget-dashboard__badge", text: "CC" });
+	if (location.kind === "personItem" && location.section === "expenses") {
+		const ccLabel = row.createEl("label", { cls: "budget-dashboard__cc-toggle", title: "Charge commune" });
+		const ccCheckbox = ccLabel.createEl("input", { type: "checkbox" });
+		ccCheckbox.checked = (item as ExpenseItem).cc === true;
+		ccCheckbox.addEventListener("change", () => callbacks.onCCChange(location, ccCheckbox.checked));
+		ccLabel.createSpan({ text: "CC" });
 	}
 
 	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label));

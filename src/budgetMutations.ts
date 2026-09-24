@@ -61,6 +61,16 @@ export function updateItemLabel(data: BudgetData, location: ItemLocation, label:
 	);
 }
 
+export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boolean): BudgetData {
+	if (location.kind !== "personItem" || location.section !== "expenses") {
+		return data;
+	}
+	return withPerson(data, location.personId, (person) => ({
+		...person,
+		expenses: replaceAt(person.expenses, location.index, (item) => ({ ...item, cc })),
+	}));
+}
+
 export function removeItem(data: BudgetData, location: ItemLocation): BudgetData {
 	if (location.kind === "personItem") {
 		return withPerson(data, location.personId, (person) =>
@@ -81,6 +91,10 @@ export function addItem(data: BudgetData, target: AddItemTarget, item: LineItem)
 		);
 	}
 	return withCommonBlockItems(data, target.blockIndex, (items) => [...items, item]);
+}
+
+export function updatePersonColor(data: BudgetData, personId: string, color: string): BudgetData {
+	return withPerson(data, personId, (person) => ({ ...person, color }));
 }
 
 export function addPerson(data: BudgetData, person: Person): BudgetData {

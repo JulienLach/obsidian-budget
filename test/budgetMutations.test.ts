@@ -7,7 +7,9 @@ import {
 	removeItem,
 	removePerson,
 	updateItemAmount,
+	updateItemCC,
 	updateItemLabel,
+	updatePersonColor,
 } from "../src/budgetMutations";
 import { BudgetData } from "../src/types";
 
@@ -48,6 +50,30 @@ describe("updateItemAmount / updateItemLabel", () => {
 		const next = updateItemAmount(data, { kind: "personItem", section: "expenses", personId: "alice", index: 0 }, 650);
 
 		expect(next.people[0].expenses[0].cc).toBe(true);
+	});
+});
+
+describe("updateItemCC", () => {
+	it("coche une dépense comme charge commune", () => {
+		const data = baseData();
+		const next = updateItemCC(data, { kind: "personItem", section: "expenses", personId: "alice", index: 0 }, false);
+
+		expect(next.people[0].expenses[0].cc).toBe(false);
+		expect(data.people[0].expenses[0].cc).toBe(true);
+	});
+
+	it("ignore les sections income/savings (pas de notion de cc)", () => {
+		const data = baseData();
+		const next = updateItemCC(data, { kind: "personItem", section: "income", personId: "alice", index: 0 }, true);
+
+		expect(next).toEqual(data);
+	});
+
+	it("ignore les postes de blocs communs (pas de notion de cc)", () => {
+		const data = baseData();
+		const next = updateItemCC(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 }, true);
+
+		expect(next).toEqual(data);
 	});
 });
 
@@ -97,6 +123,23 @@ describe("addPerson / removePerson", () => {
 		const next = removePerson(data, "alice");
 
 		expect(next.people).toEqual([]);
+	});
+});
+
+describe("updatePersonColor", () => {
+	it("modifie la couleur d'une personne sans muter l'original", () => {
+		const data = baseData();
+		const next = updatePersonColor(data, "alice", "#ff0000");
+
+		expect(next.people[0].color).toBe("#ff0000");
+		expect(data.people[0].color).toBe("#4f8ef7");
+	});
+
+	it("ignore un personId inexistant", () => {
+		const data = baseData();
+		const next = updatePersonColor(data, "nonexistent", "#ff0000");
+
+		expect(next).toEqual(data);
 	});
 });
 

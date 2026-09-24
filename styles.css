@@ -40,9 +40,25 @@
 	flex: 1 1 260px;
 	border-radius: 8px;
 	border: 1px solid var(--background-modifier-border);
-	border-top: 4px solid var(--budget-person-color, var(--interactive-accent));
+	border-left: 4px solid var(--budget-person-color, var(--interactive-accent));
 	background: var(--background-secondary);
 	padding: 1rem;
+}
+
+.budget-dashboard__person-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.budget-dashboard__color-input {
+	width: 1.4em;
+	height: 1.4em;
+	padding: 0;
+	border: none;
+	border-radius: 4px;
+	background: none;
+	cursor: pointer;
 }
 
 .budget-dashboard__person-header {
@@ -83,12 +99,27 @@
 	cursor: text;
 }
 
-.budget-dashboard__badge {
+.budget-dashboard__cc-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.2rem;
 	font-size: 0.7em;
 	font-weight: 600;
 	padding: 0.05rem 0.35rem;
 	border-radius: 999px;
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.budget-dashboard__cc-toggle input {
+	margin: 0;
+	cursor: pointer;
+}
+
+.budget-dashboard__cc-toggle:has(input:checked) {
 	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
