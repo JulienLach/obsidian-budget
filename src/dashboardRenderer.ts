@@ -33,7 +33,7 @@ export function renderDashboard(container: HTMLElement, data: BudgetData, callba
 		renderPersonColumn(columns, person, callbacks);
 	}
 
-	const addPersonButton = columns.createEl("button", {
+	const addPersonButton = container.createEl("button", {
 		cls: "budget-dashboard__add-person",
 		text: "+ Ajouter une personne",
 	});
