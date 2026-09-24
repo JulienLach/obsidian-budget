@@ -48,6 +48,7 @@ function toPerson(value: any): Person {
 		color: typeof value?.color === "string" ? value.color : "#888888",
 		income: Array.isArray(value?.income) ? value.income.map(toLineItem) : [],
 		expenses: Array.isArray(value?.expenses) ? value.expenses.map(toExpenseItem) : [],
+		versementCommun: Array.isArray(value?.versementCommun) ? value.versementCommun.map(toLineItem) : [],
 		savings: Array.isArray(value?.savings) ? value.savings.map(toLineItem) : [],
 	};
 }

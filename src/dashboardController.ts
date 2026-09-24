@@ -27,6 +27,7 @@ function createEmptyPerson(): Person {
 		color: "#4f8ef7",
 		income: [],
 		expenses: [],
+		versementCommun: [],
 		savings: [],
 	};
 }

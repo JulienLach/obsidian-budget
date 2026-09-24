@@ -23,6 +23,7 @@ export interface DashboardCallbacks {
 const SECTION_LABELS: Record<ItemSection, string> = {
 	income: "Revenus",
 	expenses: "Dépenses",
+	versementCommun: "Versement compte commun",
 	savings: "Épargne",
 };
 
@@ -101,7 +102,7 @@ function renderPersonColumn(
 	preventFocusLoss(removeButton);
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
-	(["income", "expenses", "savings"] as ItemSection[]).forEach((section) => {
+	(["income", "expenses", "versementCommun", "savings"] as ItemSection[]).forEach((section) => {
 		renderSection(column, person, section, callbacks, autoEditLocation);
 	});
 

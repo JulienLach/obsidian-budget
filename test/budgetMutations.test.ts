@@ -23,6 +23,7 @@ function baseData(): BudgetData {
 				color: "#4f8ef7",
 				income: [{ label: "Salaire", amount: 2000 }],
 				expenses: [{ label: "Loyer", amount: 600, cc: true }],
+				versementCommun: [],
 				savings: [{ label: "Épargne", amount: 300 }],
 			},
 		],
@@ -92,6 +93,7 @@ describe("moveItem", () => {
 						{ label: "C", amount: 3 },
 					],
 					expenses: [],
+					versementCommun: [],
 					savings: [],
 				},
 			],
@@ -181,7 +183,15 @@ describe("addItem", () => {
 describe("addPerson / removePerson", () => {
 	it("ajoute une personne", () => {
 		const data = baseData();
-		const next = addPerson(data, { id: "bob", name: "Bob", color: "#ff0000", income: [], expenses: [], savings: [] });
+		const next = addPerson(data, {
+			id: "bob",
+			name: "Bob",
+			color: "#ff0000",
+			income: [],
+			expenses: [],
+			versementCommun: [],
+			savings: [],
+		});
 
 		expect(next.people).toHaveLength(2);
 	});

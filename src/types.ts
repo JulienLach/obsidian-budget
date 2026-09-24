@@ -13,6 +13,7 @@ export interface Person {
 	color: string;
 	income: LineItem[];
 	expenses: ExpenseItem[];
+	versementCommun: LineItem[];
 	savings: LineItem[];
 }
 
@@ -29,6 +30,7 @@ export interface BudgetData {
 export interface PersonTotals {
 	income: number;
 	expenses: number;
+	versementCommun: number;
 	savings: number;
 }
 
@@ -38,7 +40,7 @@ export interface PersonSynthesis extends PersonTotals {
 	tauxResteRevenu: number;
 }
 
-export type ItemSection = "income" | "expenses" | "savings";
+export type ItemSection = "income" | "expenses" | "versementCommun" | "savings";
 
 export type ItemLocation =
 	| { kind: "personItem"; section: ItemSection; personId: string; index: number }

@@ -18,6 +18,7 @@ describe("parseBudgetBlock", () => {
 					color: "#4f8ef7",
 					income: [{ label: "Salaire", amount: 2000 }],
 					expenses: [{ label: "Loyer", amount: 600, cc: true }],
+					versementCommun: [{ label: "Compte commun", amount: 150 }],
 					savings: [{ label: "Épargne", amount: 300 }],
 				},
 			],
@@ -29,6 +30,7 @@ describe("parseBudgetBlock", () => {
 		expect(data.people).toHaveLength(1);
 		expect(data.people[0].name).toBe("Alice");
 		expect(data.people[0].expenses[0].cc).toBe(true);
+		expect(data.people[0].versementCommun[0].amount).toBe(150);
 		expect(data.commonBlocks[0].title).toBe("Frais annuels");
 	});
 
@@ -37,6 +39,7 @@ describe("parseBudgetBlock", () => {
 
 		expect(data.people[0].income).toEqual([]);
 		expect(data.people[0].expenses).toEqual([]);
+		expect(data.people[0].versementCommun).toEqual([]);
 		expect(data.people[0].savings).toEqual([]);
 		expect(data.commonBlocks).toEqual([]);
 	});
@@ -112,6 +115,7 @@ describe("serializeBudgetData", () => {
 					color: "#4f8ef7",
 					income: [{ label: "Salaire", amount: 2000 }],
 					expenses: [],
+					versementCommun: [],
 					savings: [],
 				},
 			],

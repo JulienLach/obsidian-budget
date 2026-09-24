@@ -11,6 +11,7 @@ const alice: Person = {
 		{ label: "Loyer", amount: 600, cc: true },
 		{ label: "Alimentation", amount: 200 },
 	],
+	versementCommun: [],
 	savings: [{ label: "Épargne mensuelle", amount: 300 }],
 };
 
@@ -25,10 +26,11 @@ describe("sumLineItems", () => {
 });
 
 describe("computeTotals", () => {
-	it("calcule les totaux revenus/dépenses/épargne d'une personne", () => {
+	it("calcule les totaux revenus/dépenses/versement commun/épargne d'une personne", () => {
 		const totals = computeTotals(alice);
 		expect(totals.income).toBe(2000);
 		expect(totals.expenses).toBe(800);
+		expect(totals.versementCommun).toBe(0);
 		expect(totals.savings).toBe(300);
 	});
 });
@@ -39,6 +41,13 @@ describe("computeSynthesis", () => {
 		expect(synthesis.resteAVivre).toBe(900);
 		expect(synthesis.tauxEpargne).toBe(15);
 		expect(synthesis.tauxResteRevenu).toBe(45);
+	});
+
+	it("déduit le versement compte commun du reste à vivre, comme l'épargne", () => {
+		const withVersement: Person = { ...alice, versementCommun: [{ label: "Compte commun", amount: 150 }] };
+		const synthesis = computeSynthesis(withVersement);
+		expect(synthesis.resteAVivre).toBe(750);
+		expect(synthesis.tauxResteRevenu).toBe(37.5);
 	});
 
 	it("ne divise pas par zéro quand le revenu est nul", () => {
