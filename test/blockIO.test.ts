@@ -131,7 +131,7 @@ describe("replaceBlockContent", () => {
 	it("remplace uniquement les lignes internes du bloc, fences comprises", () => {
 		const fullText = [
 			"# Note",
-			"```budget-dashboard",
+			"```budget",
 			'{"people":[]}',
 			"```",
 			"Fin de note",
@@ -140,14 +140,14 @@ describe("replaceBlockContent", () => {
 		const result = replaceBlockContent(fullText, 1, 3, '{\n  "people": []\n}');
 
 		expect(result).toBe(
-			["# Note", "```budget-dashboard", "{", '  "people": []', "}", "```", "Fin de note"].join("\n")
+			["# Note", "```budget", "{", '  "people": []', "}", "```", "Fin de note"].join("\n")
 		);
 	});
 
 	it("lève une StaleBlockError si les lignes indiquées ne pointent plus sur les fences", () => {
 		const fullText = [
 			"# Note",
-			"```budget-dashboard",
+			"```budget",
 			'{"people":[]}',
 			"```",
 			"Fin de note",

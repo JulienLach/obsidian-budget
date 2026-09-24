@@ -1,6 +1,6 @@
 import { Plugin } from "obsidian";
 import { BUDGET_BLOCK_LANGUAGE } from "./blockIO";
-import { renderBudgetDashboardBlock } from "./dashboardController";
+import { renderBudgetBlock } from "./dashboardController";
 
 const TEMPLATE = `{
   "people": [
@@ -16,14 +16,14 @@ const TEMPLATE = `{
   "commonBlocks": []
 }`;
 
-export default class BudgetDashboardPlugin extends Plugin {
+export default class BudgetPlugin extends Plugin {
 	async onload(): Promise<void> {
 		this.registerMarkdownCodeBlockProcessor(BUDGET_BLOCK_LANGUAGE, (source, el, ctx) =>
-			renderBudgetDashboardBlock(this.app, source, el, ctx)
+			renderBudgetBlock(this.app, source, el, ctx)
 		);
 
 		this.addCommand({
-			id: "insert-budget-dashboard",
+			id: "insert-budget",
 			name: "Insérer un dashboard budget",
 			editorCallback: (editor) => {
 				editor.replaceSelection(`\`\`\`${BUDGET_BLOCK_LANGUAGE}\n${TEMPLATE}\n\`\`\`\n`);

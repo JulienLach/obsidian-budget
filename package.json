@@ -1,5 +1,5 @@
 {
-  "name": "obsidian-budget-dashboard",
+  "name": "obsidian-budget",
   "version": "1.0.0",
   "description": "Dashboard de budget prévisionnel fixe, rendu directement dans une note Obsidian.",
   "main": "main.js",

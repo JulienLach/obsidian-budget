@@ -1,6 +1,6 @@
 import { BudgetData, CommonBlock, ExpenseItem, LineItem, Person } from "./types";
 
-export const BUDGET_BLOCK_LANGUAGE = "budget-dashboard";
+export const BUDGET_BLOCK_LANGUAGE = "budget";
 
 export class BudgetParseError extends Error {
 	constructor(message: string) {

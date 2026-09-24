@@ -27,20 +27,20 @@ Parcourir*, puis installe et active.
 
 1. Télécharge `main.js`, `manifest.json` et `styles.css` depuis la dernière
    [release](../../releases)
-2. Place-les dans `<ton-vault>/.obsidian/plugins/budget-dashboard/`
+2. Place-les dans `<ton-vault>/.obsidian/plugins/budget/`
 3. Recharge Obsidian et active le plugin dans *Réglages → Plugins
    communautaires*
 
 ## Utilisation
 
 1. Ouvre la palette de commandes et lance **"Insérer un dashboard budget"** :
-   ça insère un bloc `budget-dashboard` avec une personne d'exemple
+   ça insère un bloc `budget` avec une personne d'exemple
 2. Édite les montants/libellés directement en cliquant dessus dans le rendu
 3. Ajoute des postes, des personnes ou des blocs communs via les boutons `+`
 
 ### Format des données
 
-Le bloc `budget-dashboard` contient du JSON :
+Le bloc `budget` contient du JSON :
 
 ```json
 {

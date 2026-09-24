@@ -20,7 +20,7 @@ import { BudgetData, ItemLocation, LineItem, Person } from "./types";
 let personCounter = 0;
 
 // Chaque écriture (persist) fait qu'Obsidian ré-analyse la note et rappelle
-// renderBudgetDashboardBlock avec une toute nouvelle instance, sans mémoire
+// renderBudgetBlock avec une toute nouvelle instance, sans mémoire
 // de l'édition en cours dans l'ancienne. On garde donc l'intention "garder
 // cette ligne ouverte" ici, hors de toute closure d'instance, pour qu'elle
 // survive à ce ré-affichage externe et pas seulement au rendu local immédiat.
@@ -54,7 +54,7 @@ function locationOfNewItem(data: BudgetData, target: AddItemTarget): ItemLocatio
 	return { kind: "commonItem", blockIndex: target.blockIndex, itemIndex: items.length - 1 };
 }
 
-export function renderBudgetDashboardBlock(
+export function renderBudgetBlock(
 	app: App,
 	source: string,
 	el: HTMLElement,
