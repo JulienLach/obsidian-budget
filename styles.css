@@ -2,6 +2,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
+	padding: 0 1rem;
 }
 
 /* Élargit la note uniquement quand elle contient un dashboard budget, sans
