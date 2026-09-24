@@ -1,4 +1,4 @@
-# Budget Dashboard
+# Budget
 
 Plugin Obsidian qui affiche un budget prévisionnel fixe (plusieurs personnes +
 frais communs) sous forme de dashboard visuel, directement dans une note —
@@ -20,7 +20,7 @@ code Markdown que tu peux éditer à la main ou via le dashboard lui-même.
 
 ### Depuis la marketplace communautaire
 
-Recherche "Budget Dashboard" dans *Réglages → Plugins communautaires →
+Recherche "Budget" dans *Réglages → Plugins communautaires →
 Parcourir*, puis installe et active.
 
 ### Installation manuelle
