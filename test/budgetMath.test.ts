@@ -43,11 +43,11 @@ describe("computeSynthesis", () => {
 		expect(synthesis.tauxResteRevenu).toBe(45);
 	});
 
-	it("déduit le versement compte commun du reste à vivre, comme l'épargne", () => {
+	it("n'inclut pas le versement compte commun dans le reste à vivre (suivi à part, hors calcul)", () => {
 		const withVersement: Person = { ...alice, versementCommun: [{ label: "Compte commun", amount: 150 }] };
 		const synthesis = computeSynthesis(withVersement);
-		expect(synthesis.resteAVivre).toBe(750);
-		expect(synthesis.tauxResteRevenu).toBe(37.5);
+		expect(synthesis.resteAVivre).toBe(900);
+		expect(synthesis.tauxResteRevenu).toBe(45);
 	});
 
 	it("ne divise pas par zéro quand le revenu est nul", () => {
