@@ -8,6 +8,22 @@ function removeAt<T>(items: T[], index: number): T[] {
 	return items.filter((_, i) => i !== index);
 }
 
+function moveWithinArray<T>(items: T[], fromIndex: number, toIndex: number): T[] {
+	if (
+		fromIndex === toIndex ||
+		fromIndex < 0 ||
+		fromIndex >= items.length ||
+		toIndex < 0 ||
+		toIndex >= items.length
+	) {
+		return items;
+	}
+	const next = [...items];
+	const [moved] = next.splice(fromIndex, 1);
+	next.splice(toIndex, 0, moved);
+	return next;
+}
+
 function withPersonItems(person: Person, section: ItemSection, transform: (items: LineItem[]) => LineItem[]): Person {
 	switch (section) {
 		case "income":
@@ -69,6 +85,17 @@ export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boole
 		...person,
 		expenses: replaceAt(person.expenses, location.index, (item) => ({ ...item, cc })),
 	}));
+}
+
+export function moveItem(data: BudgetData, location: ItemLocation, toIndex: number): BudgetData {
+	if (location.kind === "personItem") {
+		return withPerson(data, location.personId, (person) =>
+			withPersonItems(person, location.section, (items) => moveWithinArray(items, location.index, toIndex))
+		);
+	}
+	return withCommonBlockItems(data, location.blockIndex, (items) =>
+		moveWithinArray(items, location.itemIndex, toIndex)
+	);
 }
 
 export function removeItem(data: BudgetData, location: ItemLocation): BudgetData {

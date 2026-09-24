@@ -3,6 +3,7 @@ import {
 	addCommonBlock,
 	addItem,
 	addPerson,
+	moveItem,
 	removeCommonBlock,
 	removeItem,
 	removePerson,
@@ -72,6 +73,73 @@ describe("updateItemCC", () => {
 	it("ignore les postes de blocs communs (pas de notion de cc)", () => {
 		const data = baseData();
 		const next = updateItemCC(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 }, true);
+
+		expect(next).toEqual(data);
+	});
+});
+
+describe("moveItem", () => {
+	function multiItemData(): BudgetData {
+		return {
+			people: [
+				{
+					id: "alice",
+					name: "Alice",
+					color: "#4f8ef7",
+					income: [
+						{ label: "A", amount: 1 },
+						{ label: "B", amount: 2 },
+						{ label: "C", amount: 3 },
+					],
+					expenses: [],
+					savings: [],
+				},
+			],
+			commonBlocks: [
+				{
+					title: "Bloc",
+					items: [
+						{ label: "X", amount: 1 },
+						{ label: "Y", amount: 2 },
+						{ label: "Z", amount: 3 },
+					],
+				},
+			],
+		};
+	}
+
+	it("déplace un poste d'une personne vers un index ultérieur", () => {
+		const data = multiItemData();
+		const next = moveItem(data, { kind: "personItem", section: "income", personId: "alice", index: 0 }, 2);
+
+		expect(next.people[0].income.map((item) => item.label)).toEqual(["B", "C", "A"]);
+	});
+
+	it("déplace un poste d'une personne vers un index antérieur sans muter l'original", () => {
+		const data = multiItemData();
+		const next = moveItem(data, { kind: "personItem", section: "income", personId: "alice", index: 2 }, 0);
+
+		expect(next.people[0].income.map((item) => item.label)).toEqual(["C", "A", "B"]);
+		expect(data.people[0].income.map((item) => item.label)).toEqual(["A", "B", "C"]);
+	});
+
+	it("déplace un poste d'un bloc commun", () => {
+		const data = multiItemData();
+		const next = moveItem(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 }, 1);
+
+		expect(next.commonBlocks[0].items.map((item) => item.label)).toEqual(["Y", "X", "Z"]);
+	});
+
+	it("ne fait rien si l'index de destination est identique", () => {
+		const data = multiItemData();
+		const next = moveItem(data, { kind: "personItem", section: "income", personId: "alice", index: 1 }, 1);
+
+		expect(next).toEqual(data);
+	});
+
+	it("ignore un index de destination hors limites", () => {
+		const data = multiItemData();
+		const next = moveItem(data, { kind: "personItem", section: "income", personId: "alice", index: 0 }, 99);
 
 		expect(next).toEqual(data);
 	});

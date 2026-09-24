@@ -4,6 +4,7 @@ import {
 	addCommonBlock,
 	addItem,
 	addPerson,
+	moveItem,
 	removeCommonBlock,
 	removeItem,
 	removePerson,
@@ -34,6 +35,17 @@ function createEmptyLineItem(): LineItem {
 	return { label: "Nouveau poste", amount: 0 };
 }
 
+function locationOfNewItem(data: BudgetData, target: AddItemTarget): ItemLocation {
+	if (target.kind === "personItem") {
+		const person = data.people.find((candidate) => candidate.id === target.personId);
+		const items = person ? person[target.section] : [];
+		return { kind: "personItem", section: target.section, personId: target.personId, index: items.length - 1 };
+	}
+	const block = data.commonBlocks[target.blockIndex];
+	const items = block ? block.items : [];
+	return { kind: "commonItem", blockIndex: target.blockIndex, itemIndex: items.length - 1 };
+}
+
 export function renderBudgetDashboardBlock(
 	app: App,
 	source: string,
@@ -49,6 +61,7 @@ export function renderBudgetDashboardBlock(
 	}
 
 	let pending: Promise<void> = Promise.resolve();
+	let pendingAutoEdit: ItemLocation | null = null;
 
 	const persist = (next: BudgetData): Promise<void> => {
 		pending = pending.catch(() => {}).then(async () => {
@@ -84,18 +97,30 @@ export function renderBudgetDashboardBlock(
 	};
 
 	const draw = (): void => {
-		renderDashboard(el, data, {
-			onAmountChange: (location: ItemLocation, amount: number) => rerender(updateItemAmount(data, location, amount)),
-			onLabelChange: (location: ItemLocation, label: string) => rerender(updateItemLabel(data, location, label)),
-			onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
-			onAddItem: (target: AddItemTarget) => rerender(addItem(data, target, createEmptyLineItem())),
-			onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
-			onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
-			onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
-			onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
-			onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
-			onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
-		});
+		const autoEditLocation = pendingAutoEdit;
+		pendingAutoEdit = null;
+		renderDashboard(
+			el,
+			data,
+			{
+				onAmountChange: (location: ItemLocation, amount: number) => rerender(updateItemAmount(data, location, amount)),
+				onLabelChange: (location: ItemLocation, label: string) => rerender(updateItemLabel(data, location, label)),
+				onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
+				onAddItem: (target: AddItemTarget) => {
+					const next = addItem(data, target, createEmptyLineItem());
+					pendingAutoEdit = locationOfNewItem(next, target);
+					rerender(next);
+				},
+				onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
+				onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
+				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
+				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
+			onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
+				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
+				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
+			},
+			autoEditLocation
+		);
 	};
 
 	draw();

@@ -89,14 +89,57 @@
 	padding: 0.15rem 0;
 }
 
+.budget-dashboard__row--dragging {
+	opacity: 0.4;
+}
+
+.budget-dashboard__row--drag-over {
+	outline: 2px dashed var(--interactive-accent);
+	outline-offset: -2px;
+	border-radius: 4px;
+}
+
+.budget-dashboard__drag-handle {
+	cursor: grab;
+	color: var(--text-faint);
+	user-select: none;
+}
+
 .budget-dashboard__label {
 	flex: 1;
 	cursor: text;
 }
 
+.budget-dashboard__label-edit {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex: 1;
+}
+
+.budget-dashboard__label-edit input[type="text"] {
+	flex: 1;
+	min-width: 0;
+}
+
 .budget-dashboard__amount {
 	font-variant-numeric: tabular-nums;
 	cursor: text;
+}
+
+.budget-dashboard__badge {
+	font-size: 0.7em;
+	font-weight: 600;
+	padding: 0.05rem 0.35rem;
+	border: none;
+	border-radius: 999px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	cursor: pointer;
+}
+
+.budget-dashboard__badge:hover {
+	background: var(--interactive-accent-hover);
 }
 
 .budget-dashboard__cc-toggle {

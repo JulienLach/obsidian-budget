@@ -15,6 +15,7 @@ export interface DashboardCallbacks {
 	onRemovePerson: (personId: string) => void;
 	onColorChange: (personId: string, color: string) => void;
 	onCCChange: (location: ItemLocation, cc: boolean) => void;
+	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
 }
@@ -25,14 +26,45 @@ const SECTION_LABELS: Record<ItemSection, string> = {
 	savings: "Épargne",
 };
 
-export function renderDashboard(container: HTMLElement, data: BudgetData, callbacks: DashboardCallbacks): void {
+function locationsEqual(a: ItemLocation, b: ItemLocation | null): boolean {
+	if (!b || a.kind !== b.kind) return false;
+	if (a.kind === "personItem" && b.kind === "personItem") {
+		return a.personId === b.personId && a.section === b.section && a.index === b.index;
+	}
+	if (a.kind === "commonItem" && b.kind === "commonItem") {
+		return a.blockIndex === b.blockIndex && a.itemIndex === b.itemIndex;
+	}
+	return false;
+}
+
+function sameList(a: ItemLocation, b: ItemLocation): boolean {
+	if (a.kind !== b.kind) return false;
+	if (a.kind === "personItem" && b.kind === "personItem") {
+		return a.personId === b.personId && a.section === b.section;
+	}
+	if (a.kind === "commonItem" && b.kind === "commonItem") {
+		return a.blockIndex === b.blockIndex;
+	}
+	return false;
+}
+
+function indexOf(location: ItemLocation): number {
+	return location.kind === "personItem" ? location.index : location.itemIndex;
+}
+
+export function renderDashboard(
+	container: HTMLElement,
+	data: BudgetData,
+	callbacks: DashboardCallbacks,
+	autoEditLocation: ItemLocation | null = null
+): void {
 	container.empty();
 	container.addClass("budget-dashboard");
 
 	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
 
 	for (const person of data.people) {
-		renderPersonColumn(columns, person, callbacks);
+		renderPersonColumn(columns, person, callbacks, autoEditLocation);
 	}
 
 	const addPersonButton = container.createEl("button", {
@@ -42,10 +74,15 @@ export function renderDashboard(container: HTMLElement, data: BudgetData, callba
 	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
 
-	renderCommonColumn(container, data.commonBlocks, callbacks);
+	renderCommonColumn(container, data.commonBlocks, callbacks, autoEditLocation);
 }
 
-function renderPersonColumn(parent: HTMLElement, person: Person, callbacks: DashboardCallbacks): void {
+function renderPersonColumn(
+	parent: HTMLElement,
+	person: Person,
+	callbacks: DashboardCallbacks,
+	autoEditLocation: ItemLocation | null
+): void {
 	const column = parent.createDiv({ cls: "budget-dashboard__person" });
 	if (CSS.supports("color", person.color)) {
 		column.style.setProperty("--budget-person-color", person.color);
@@ -65,20 +102,26 @@ function renderPersonColumn(parent: HTMLElement, person: Person, callbacks: Dash
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
 	(["income", "expenses", "savings"] as ItemSection[]).forEach((section) => {
-		renderSection(column, person, section, callbacks);
+		renderSection(column, person, section, callbacks, autoEditLocation);
 	});
 
 	renderSynthesis(column, person);
 }
 
-function renderSection(column: HTMLElement, person: Person, section: ItemSection, callbacks: DashboardCallbacks): void {
+function renderSection(
+	column: HTMLElement,
+	person: Person,
+	section: ItemSection,
+	callbacks: DashboardCallbacks,
+	autoEditLocation: ItemLocation | null
+): void {
 	const sectionEl = column.createDiv({ cls: `budget-dashboard__section budget-dashboard__section--${section}` });
 	sectionEl.createEl("h4", { text: SECTION_LABELS[section] });
 
 	const items = person[section] as LineItem[];
 	items.forEach((item, index) => {
 		const location: ItemLocation = { kind: "personItem", section, personId: person.id, index };
-		renderItemRow(sectionEl, item, location, callbacks);
+		renderItemRow(sectionEl, item, location, callbacks, locationsEqual(location, autoEditLocation));
 	});
 
 	const total = sumLineItems(items);
@@ -89,18 +132,73 @@ function renderSection(column: HTMLElement, person: Person, section: ItemSection
 	addButton.addEventListener("click", () => callbacks.onAddItem({ kind: "personItem", section, personId: person.id }));
 }
 
-function renderItemRow(sectionEl: HTMLElement, item: LineItem, location: ItemLocation, callbacks: DashboardCallbacks): void {
-	const row = sectionEl.createDiv({ cls: "budget-dashboard__row" });
+function setupDragAndDrop(row: HTMLElement, location: ItemLocation, callbacks: DashboardCallbacks): void {
+	row.draggable = true;
 
-	if (location.kind === "personItem" && location.section === "expenses") {
-		const ccLabel = row.createEl("label", { cls: "budget-dashboard__cc-toggle", title: "Charge commune" });
-		const ccCheckbox = ccLabel.createEl("input", { type: "checkbox" });
-		ccCheckbox.checked = (item as ExpenseItem).cc === true;
-		ccCheckbox.addEventListener("change", () => callbacks.onCCChange(location, ccCheckbox.checked));
-		ccLabel.createSpan({ text: "CC" });
+	row.addEventListener("dragstart", (event) => {
+		event.dataTransfer?.setData("application/json", JSON.stringify(location));
+		if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+		row.addClass("budget-dashboard__row--dragging");
+	});
+
+	row.addEventListener("dragend", () => row.removeClass("budget-dashboard__row--dragging"));
+
+	row.addEventListener("dragenter", (event) => {
+		event.preventDefault();
+		row.addClass("budget-dashboard__row--drag-over");
+	});
+
+	row.addEventListener("dragover", (event) => {
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+	});
+
+	row.addEventListener("dragleave", () => row.removeClass("budget-dashboard__row--drag-over"));
+
+	row.addEventListener("drop", (event) => {
+		event.preventDefault();
+		row.removeClass("budget-dashboard__row--drag-over");
+
+		const raw = event.dataTransfer?.getData("application/json");
+		if (!raw) return;
+
+		let source: ItemLocation;
+		try {
+			source = JSON.parse(raw);
+		} catch {
+			return;
+		}
+
+		if (!sameList(source, location)) return;
+		callbacks.onMoveItem(source, indexOf(location));
+	});
+}
+
+function renderItemRow(
+	sectionEl: HTMLElement,
+	item: LineItem,
+	location: ItemLocation,
+	callbacks: DashboardCallbacks,
+	autoEdit: boolean
+): void {
+	const row = sectionEl.createDiv({ cls: "budget-dashboard__row" });
+	setupDragAndDrop(row, location, callbacks);
+	row.createSpan({ cls: "budget-dashboard__drag-handle", text: "⠿", attr: { "aria-hidden": "true" } });
+
+	const isExpense = location.kind === "personItem" && location.section === "expenses";
+	const isCC = isExpense && (item as ExpenseItem).cc === true;
+
+	if (isCC) {
+		const badge = row.createEl("button", { cls: "budget-dashboard__badge", text: "CC", attr: { title: "Retirer la charge commune" } });
+		preventFocusLoss(badge);
+		badge.addEventListener("click", () => callbacks.onCCChange(location, false));
 	}
 
-	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label));
+	const ccControl = isExpense
+		? { checked: isCC, onChange: (checked: boolean) => callbacks.onCCChange(location, checked) }
+		: undefined;
+
+	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), ccControl, autoEdit);
 	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount));
 
 	const removeButton = row.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
@@ -120,7 +218,12 @@ function renderSynthesis(column: HTMLElement, person: Person): void {
 	fill.style.width = `${Math.max(0, Math.min(100, synthesis.tauxEpargne))}%`;
 }
 
-function renderCommonColumn(container: HTMLElement, blocks: CommonBlock[], callbacks: DashboardCallbacks): void {
+function renderCommonColumn(
+	container: HTMLElement,
+	blocks: CommonBlock[],
+	callbacks: DashboardCallbacks,
+	autoEditLocation: ItemLocation | null
+): void {
 	const column = container.createDiv({ cls: "budget-dashboard__common" });
 	column.createEl("h3", { text: "Frais annexes" });
 
@@ -134,7 +237,7 @@ function renderCommonColumn(container: HTMLElement, blocks: CommonBlock[], callb
 
 		block.items.forEach((item, itemIndex) => {
 			const location: ItemLocation = { kind: "commonItem", blockIndex, itemIndex };
-			renderItemRow(blockEl, item, location, callbacks);
+			renderItemRow(blockEl, item, location, callbacks, locationsEqual(location, autoEditLocation));
 		});
 
 		const addItemButton = blockEl.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
@@ -147,19 +250,49 @@ function renderCommonColumn(container: HTMLElement, blocks: CommonBlock[], callb
 	addBlockButton.addEventListener("click", () => callbacks.onAddCommonBlock());
 }
 
-function createEditableLabel(row: HTMLElement, value: string, onChange: (value: string) => void): void {
+interface CCControl {
+	checked: boolean;
+	onChange: (checked: boolean) => void;
+}
+
+function createEditableLabel(
+	row: HTMLElement,
+	value: string,
+	onChange: (value: string) => void,
+	ccControl: CCControl | undefined,
+	autoEdit: boolean
+): void {
 	const span = row.createSpan({ cls: "budget-dashboard__label", text: value });
-	span.addEventListener("click", () => {
+
+	const openEditor = () => {
+		const wrapper = document.createElement("span");
+		wrapper.className = "budget-dashboard__label-edit";
+
+		if (ccControl) {
+			const ccLabel = wrapper.createEl("label", { cls: "budget-dashboard__cc-toggle", title: "Charge commune" });
+			const ccCheckbox = ccLabel.createEl("input", { type: "checkbox" });
+			ccCheckbox.checked = ccControl.checked;
+			ccCheckbox.addEventListener("change", () => ccControl.onChange(ccCheckbox.checked));
+			ccLabel.createSpan({ text: "CC" });
+		}
+
 		const input = document.createElement("input");
 		input.type = "text";
 		input.value = value;
-		span.replaceWith(input);
+		wrapper.appendChild(input);
+		span.replaceWith(wrapper);
 		input.focus();
 		input.addEventListener("blur", () => onChange(input.value), { once: true });
 		input.addEventListener("keydown", (event) => {
 			if (event.key === "Enter") input.blur();
 		});
-	});
+	};
+
+	span.addEventListener("click", openEditor);
+
+	if (autoEdit) {
+		openEditor();
+	}
 }
 
 function createEditableAmount(row: HTMLElement, value: number, onChange: (value: number) => void): void {
