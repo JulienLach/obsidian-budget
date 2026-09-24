@@ -212,8 +212,8 @@ function renderSynthesis(column: HTMLElement, person: Person): void {
 	const synthesis = computeSynthesis(person);
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
 	box.createDiv({ text: `Reste à vivre : ${formatAmount(synthesis.resteAVivre)}` });
-	box.createDiv({ text: `Taux d'épargne : ${synthesis.tauxEpargne.toFixed(1)} %` });
-	box.createDiv({ text: `Taux reste/revenu : ${synthesis.tauxResteRevenu.toFixed(1)} %` });
+	box.createDiv({ text: `Taux d'épargne : ${formatPercent(synthesis.tauxEpargne)}` });
+	box.createDiv({ text: `Taux reste/revenu : ${formatPercent(synthesis.tauxResteRevenu)}` });
 
 	const gauge = box.createDiv({ cls: "budget-dashboard__gauge" });
 	const fill = gauge.createDiv({ cls: "budget-dashboard__gauge-fill" });
@@ -298,5 +298,9 @@ function createEditableAmount(row: HTMLElement, value: number, onChange: (value:
 }
 
 function formatAmount(value: number): string {
-	return `${value.toFixed(2)} €`;
+	return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}
+
+function formatPercent(value: number): string {
+	return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }

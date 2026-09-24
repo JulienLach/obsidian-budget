@@ -139,12 +139,12 @@
 .budget-dashboard__cc-toggle input {
 	margin: 0;
 	cursor: pointer;
-	accent-color: var(--text-muted);
+	accent-color: #c4c4c4;
 }
 
 .budget-dashboard__cc-toggle input:checked {
-	background-color: var(--text-muted) !important;
-	border-color: var(--text-muted) !important;
+	background-color: #c4c4c4 !important;
+	border-color: #c4c4c4 !important;
 }
 
 .budget-dashboard__cc-toggle.is-active {
