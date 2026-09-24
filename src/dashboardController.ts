@@ -125,20 +125,7 @@ export function renderBudgetDashboardBlock(
 				onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
 				onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
 				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
-				onCCChange: (location: ItemLocation, cc: boolean, keepEditing?: boolean) => {
-					const next = updateItemCC(data, location, cc);
-					data = next;
-					if (keepEditing) {
-						// La coche CC n'entre dans aucun total affiché : pas besoin de tout
-						// redessiner (et donc de fermer l'éditeur de libellé en cours) pour
-						// refléter le changement, juste de le persister. On mémorise quand
-						// même l'intention pour le ré-affichage externe qui suivra l'écriture.
-						pendingAutoEditByPath.set(ctx.sourcePath, location);
-						void persist(next);
-					} else {
-						rerender(next);
-					}
-				},
+				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
 				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),

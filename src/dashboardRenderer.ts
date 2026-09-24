@@ -14,7 +14,7 @@ export interface DashboardCallbacks {
 	onAddPerson: () => void;
 	onRemovePerson: (personId: string) => void;
 	onColorChange: (personId: string, color: string) => void;
-	onCCChange: (location: ItemLocation, cc: boolean, keepEditing?: boolean) => void;
+	onCCChange: (location: ItemLocation, cc: boolean) => void;
 	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
@@ -189,17 +189,18 @@ function renderItemRow(
 	const isExpense = location.kind === "personItem" && location.section === "expenses";
 	const isCC = isExpense && (item as ExpenseItem).cc === true;
 
-	if (isCC) {
-		const badge = row.createEl("button", { cls: "budget-dashboard__badge", text: "CC", attr: { title: "Retirer la charge commune" } });
-		preventFocusLoss(badge);
-		badge.addEventListener("click", () => callbacks.onCCChange(location, false));
+	if (isExpense) {
+		const ccToggle = row.createEl("label", {
+			cls: "budget-dashboard__cc-toggle" + (isCC ? " is-active" : ""),
+			title: "Charge commune",
+		});
+		const ccCheckbox = ccToggle.createEl("input", { type: "checkbox" });
+		ccCheckbox.checked = isCC;
+		ccCheckbox.addEventListener("change", () => callbacks.onCCChange(location, ccCheckbox.checked));
+		ccToggle.createSpan({ text: "CC" });
 	}
 
-	const ccControl = isExpense
-		? { checked: isCC, onChange: (checked: boolean) => callbacks.onCCChange(location, checked, true) }
-		: undefined;
-
-	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), ccControl, autoEdit);
+	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), autoEdit);
 	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount));
 
 	const removeButton = row.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
@@ -251,37 +252,14 @@ function renderCommonColumn(
 	addBlockButton.addEventListener("click", () => callbacks.onAddCommonBlock());
 }
 
-interface CCControl {
-	checked: boolean;
-	onChange: (checked: boolean) => void;
-}
-
-function createEditableLabel(
-	row: HTMLElement,
-	value: string,
-	onChange: (value: string) => void,
-	ccControl: CCControl | undefined,
-	autoEdit: boolean
-): void {
+function createEditableLabel(row: HTMLElement, value: string, onChange: (value: string) => void, autoEdit: boolean): void {
 	const span = row.createSpan({ cls: "budget-dashboard__label", text: value });
 
 	const openEditor = () => {
-		const wrapper = document.createElement("span");
-		wrapper.className = "budget-dashboard__label-edit";
-
-		if (ccControl) {
-			const ccLabel = wrapper.createEl("label", { cls: "budget-dashboard__cc-toggle", title: "Charge commune" });
-			const ccCheckbox = ccLabel.createEl("input", { type: "checkbox" });
-			ccCheckbox.checked = ccControl.checked;
-			ccCheckbox.addEventListener("change", () => ccControl.onChange(ccCheckbox.checked));
-			ccLabel.createSpan({ text: "CC" });
-		}
-
 		const input = document.createElement("input");
 		input.type = "text";
 		input.value = value;
-		wrapper.appendChild(input);
-		span.replaceWith(wrapper);
+		span.replaceWith(input);
 		input.focus();
 		input.addEventListener("blur", () => onChange(input.value), { once: true });
 		input.addEventListener("keydown", (event) => {
