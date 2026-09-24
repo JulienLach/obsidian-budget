@@ -139,13 +139,19 @@
 .budget-dashboard__cc-toggle input {
 	margin: 0;
 	cursor: pointer;
+	accent-color: var(--text-muted);
+}
+
+.budget-dashboard__cc-toggle input:checked {
+	background-color: var(--text-muted) !important;
+	border-color: var(--text-muted) !important;
 }
 
 .budget-dashboard__cc-toggle.is-active {
 	display: inline-flex;
-	background: var(--interactive-accent);
-	border-color: var(--interactive-accent);
-	color: var(--text-on-accent);
+	background: var(--background-modifier-border);
+	border-color: var(--background-modifier-border);
+	color: var(--text-normal);
 }
 
 .budget-dashboard__total {
