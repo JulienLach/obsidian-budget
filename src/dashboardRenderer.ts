@@ -75,6 +75,7 @@ export function renderDashboard(
 	container.empty();
 	container.addClass("budget-dashboard");
 
+	container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Budget mensuel" });
 	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
 
 	for (const person of data.people) {
@@ -87,6 +88,14 @@ export function renderDashboard(
 	});
 	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
+
+	if (data.people.length > 0) {
+		container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Investissements" });
+		const investColumns = container.createDiv({ cls: "budget-dashboard__columns" });
+		for (const person of data.people) {
+			renderInvestmentColumn(investColumns, person, callbacks, autoEditLocation);
+		}
+	}
 
 	renderCommonColumn(container, data.commonBlocks, callbacks, autoEditLocation);
 }
@@ -119,11 +128,26 @@ function renderPersonColumn(
 		renderSection(column, person, section, callbacks, autoEditLocation);
 	});
 
+	renderSynthesis(column, person);
+}
+
+function renderInvestmentColumn(
+	parent: HTMLElement,
+	person: Person,
+	callbacks: DashboardCallbacks,
+	autoEditLocation: ItemLocation | null
+): void {
+	const column = parent.createDiv({ cls: "budget-dashboard__person" });
+	if (CSS.supports("color", person.color)) {
+		column.style.setProperty("--budget-person-color", person.color);
+	}
+
+	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
+	header.createSpan({ text: person.name });
+
 	renderSection(column, person, "investments", callbacks, autoEditLocation);
 	renderInvestmentChart(column, person);
 	renderSection(column, person, "ceilings", callbacks, autoEditLocation);
-
-	renderSynthesis(column, person);
 }
 
 function renderSection(

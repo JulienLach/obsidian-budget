@@ -31,6 +31,18 @@
 	max-width: unset !important;
 }
 
+.budget-dashboard__group-title {
+	margin: 0 0 0.5rem 0;
+	font-size: 1em;
+	color: var(--text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.budget-dashboard__group-title:not(:first-child) {
+	margin-top: 1.5rem;
+}
+
 .budget-dashboard__columns {
 	display: flex;
 	flex-wrap: wrap;
