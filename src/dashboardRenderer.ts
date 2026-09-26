@@ -1,6 +1,6 @@
 import { AddItemTarget } from "./budgetMutations";
 import { computeSynthesis, sumLineItems } from "./budgetMath";
-import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person } from "./types";
+import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person, PersonSynthesis } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
 	button.addEventListener("mousedown", (event) => event.preventDefault());
@@ -126,9 +126,10 @@ function renderSection(
 	});
 
 	const total = sumLineItems(items);
-	sectionEl.createDiv({ cls: "budget-dashboard__total", text: `Total : ${formatAmount(total)}` });
+	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
+	footer.createDiv({ cls: "budget-dashboard__total", text: `Total : ${formatAmount(total)}` });
 
-	const addButton = sectionEl.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
+	const addButton = footer.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
 	preventFocusLoss(addButton);
 	addButton.addEventListener("click", () => callbacks.onAddItem({ kind: "personItem", section, personId: person.id }));
 }
@@ -208,6 +209,18 @@ function renderItemRow(
 	removeButton.addEventListener("click", () => callbacks.onRemoveItem(location));
 }
 
+interface AllocationSegment {
+	key: "expenses" | "savings" | "resteAVivre";
+	label: string;
+	cls: string;
+}
+
+const ALLOCATION_SEGMENTS: AllocationSegment[] = [
+	{ key: "expenses", label: "Dépenses", cls: "is-expenses" },
+	{ key: "savings", label: "Épargne", cls: "is-savings" },
+	{ key: "resteAVivre", label: "Reste à vivre", cls: "is-reste" },
+];
+
 function renderSynthesis(column: HTMLElement, person: Person): void {
 	const synthesis = computeSynthesis(person);
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
@@ -215,9 +228,27 @@ function renderSynthesis(column: HTMLElement, person: Person): void {
 	box.createDiv({ text: `Taux d'épargne : ${formatPercent(synthesis.tauxEpargne)}` });
 	box.createDiv({ text: `Taux reste/revenu : ${formatPercent(synthesis.tauxResteRevenu)}` });
 
-	const gauge = box.createDiv({ cls: "budget-dashboard__gauge" });
-	const fill = gauge.createDiv({ cls: "budget-dashboard__gauge-fill" });
-	fill.style.width = `${Math.max(0, Math.min(100, synthesis.tauxEpargne))}%`;
+	renderAllocationBar(box, synthesis);
+}
+
+function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis): void {
+	const income = synthesis.income;
+	const bar = box.createDiv({ cls: "budget-dashboard__allocation-bar" });
+	const legend = box.createDiv({ cls: "budget-dashboard__allocation-legend" });
+
+	ALLOCATION_SEGMENTS.forEach(({ key, label, cls }) => {
+		const rawValue = synthesis[key];
+		const widthValue = Math.max(0, rawValue);
+		const pct = income > 0 ? (widthValue / income) * 100 : 0;
+
+		const segment = bar.createDiv({ cls: `budget-dashboard__allocation-segment ${cls}` });
+		segment.style.width = `${pct}%`;
+		segment.setAttribute("aria-label", `${label} : ${formatAmount(rawValue)}`);
+
+		const legendItem = legend.createDiv({ cls: "budget-dashboard__allocation-legend-item" });
+		legendItem.createSpan({ cls: `budget-dashboard__allocation-dot ${cls}` });
+		legendItem.createSpan({ text: `${label} — ${formatAmount(rawValue)}` });
+	});
 }
 
 function renderCommonColumn(

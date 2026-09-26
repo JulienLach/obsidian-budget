@@ -72,7 +72,9 @@
 }
 
 .budget-dashboard__section {
-	margin-bottom: 0.75rem;
+	margin-bottom: 1.25rem;
+	padding-bottom: 1.25rem;
+	border-bottom: 1px solid var(--background-modifier-border);
 }
 
 .budget-dashboard__section h4 {
@@ -155,11 +157,25 @@
 	color: var(--text-normal);
 }
 
-.budget-dashboard__total {
-	font-weight: 600;
-	border-top: 1px solid var(--background-modifier-border);
+.budget-dashboard__section-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
 	margin-top: 0.5rem;
 	padding-top: 0.4rem;
+}
+
+.budget-dashboard__total {
+	font-weight: 600;
+	padding: 0.3rem 0.6rem;
+	border-radius: 4px;
+	background: var(--background-modifier-border);
+}
+
+.budget-dashboard__section-footer .budget-dashboard__add-item {
+	margin-top: 0;
+	flex-shrink: 0;
 }
 
 .budget-dashboard__synthesis {
@@ -170,17 +186,99 @@
 	font-size: 0.9em;
 }
 
-.budget-dashboard__gauge {
-	height: 6px;
-	border-radius: 999px;
-	background: var(--background-modifier-border);
+/* Barre de répartition Dépenses / Épargne / Reste à vivre, en part du revenu.
+   Remplace l'ancienne jauge à un seul segment (taux d'épargne seul) qui ne
+   montrait pas où va le reste de l'argent. Couleurs catégorielles fixes
+   (jamais liées à la couleur de la personne) validées CVD via
+   dataviz/scripts/validate_palette.js — variante plus sombre en thème sombre
+   pour repasser le contraste de surface (palette re-vérifiée, pas un flip
+   automatique). */
+.budget-dashboard__allocation-bar {
+	display: flex;
+	height: 10px;
+	border-radius: 4px;
 	overflow: hidden;
-	margin-top: 0.4rem;
+	background: var(--background-modifier-border);
+	margin-top: 0.5rem;
 }
 
-.budget-dashboard__gauge-fill {
+.budget-dashboard__allocation-segment {
 	height: 100%;
-	background: var(--budget-person-color, var(--interactive-accent));
+	margin-right: 2px;
+}
+
+.budget-dashboard__allocation-segment:last-child {
+	margin-right: 0;
+}
+
+.budget-dashboard__allocation-segment.is-expenses {
+	background: #e69f00;
+}
+
+.budget-dashboard__allocation-segment.is-savings {
+	background: #009e73;
+}
+
+.budget-dashboard__allocation-segment.is-reste {
+	background: #56b4e9;
+}
+
+.theme-dark .budget-dashboard__allocation-segment.is-expenses {
+	background: #c87f00;
+}
+
+.theme-dark .budget-dashboard__allocation-segment.is-savings {
+	background: #007a5e;
+}
+
+.theme-dark .budget-dashboard__allocation-segment.is-reste {
+	background: #2b8cbe;
+}
+
+.budget-dashboard__allocation-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-top: 0.4rem;
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+
+.budget-dashboard__allocation-legend-item {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.budget-dashboard__allocation-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.budget-dashboard__allocation-dot.is-expenses {
+	background: #e69f00;
+}
+
+.budget-dashboard__allocation-dot.is-savings {
+	background: #009e73;
+}
+
+.budget-dashboard__allocation-dot.is-reste {
+	background: #56b4e9;
+}
+
+.theme-dark .budget-dashboard__allocation-dot.is-expenses {
+	background: #c87f00;
+}
+
+.theme-dark .budget-dashboard__allocation-dot.is-savings {
+	background: #007a5e;
+}
+
+.theme-dark .budget-dashboard__allocation-dot.is-reste {
+	background: #2b8cbe;
 }
 
 .budget-dashboard__common {
@@ -225,6 +323,10 @@
 	cursor: pointer;
 	padding: 0.25rem 0.5rem;
 	margin-top: 0.25rem;
+}
+
+.budget-dashboard__add-person {
+	align-self: flex-end;
 }
 
 .budget-dashboard__add-item:hover,
