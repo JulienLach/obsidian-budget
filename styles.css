@@ -374,7 +374,7 @@
 	width: 50%;
 	border-radius: 8px;
 	border: 1px solid var(--background-modifier-border);
-	background: var(--background-secondary-alt);
+	background: var(--background-secondary);
 	padding: 1rem;
 }
 
