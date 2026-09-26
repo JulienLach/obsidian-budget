@@ -190,6 +190,10 @@
 	flex-shrink: 0;
 }
 
+.budget-dashboard__section-footer .budget-dashboard__add-item:only-child {
+	margin-left: auto;
+}
+
 .budget-dashboard__synthesis {
 	background: var(--background-primary);
 	border-radius: 6px;

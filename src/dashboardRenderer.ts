@@ -168,13 +168,18 @@ function renderSection(
 
 	const total = sumLineItems(items);
 	const isPercent = isPercentSection(section);
-	const aggregate = isPercent && items.length > 0 ? total / items.length : total;
-	const aggregateLabel = isPercent ? "Moyenne" : "Total";
 	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
-	footer.createDiv({
-		cls: "budget-dashboard__total",
-		text: `${aggregateLabel} : ${formatSectionValue(section, aggregate)}`,
-	});
+
+	// Une moyenne de zéro ligne n'est pas une donnée, juste un 0 fabriqué — on
+	// ne l'affiche pas. Un total en euros sur une liste vide reste correct.
+	if (!(isPercent && items.length === 0)) {
+		const aggregate = isPercent ? total / items.length : total;
+		const aggregateLabel = isPercent ? "Moyenne" : "Total";
+		footer.createDiv({
+			cls: "budget-dashboard__total",
+			text: `${aggregateLabel} : ${formatSectionValue(section, aggregate)}`,
+		});
+	}
 
 	const addButton = footer.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
 	preventFocusLoss(addButton);
