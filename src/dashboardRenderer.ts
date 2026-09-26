@@ -350,7 +350,6 @@ function renderSynthesis(column: HTMLElement, person: Person): void {
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
 	box.createDiv({ text: `Reste à vivre : ${formatAmount(synthesis.resteAVivre)}` });
 	box.createDiv({ text: `Taux d'épargne : ${formatPercent(synthesis.tauxEpargne)}` });
-	box.createDiv({ text: `Taux reste/revenu : ${formatPercent(synthesis.tauxResteRevenu)}` });
 
 	renderAllocationBar(box, synthesis);
 }
