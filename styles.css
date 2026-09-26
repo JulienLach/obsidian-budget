@@ -370,7 +370,7 @@
 }
 
 .budget-dashboard__common {
-	flex: 1 1 320px;
+	flex: 1 1 260px;
 	border-radius: 8px;
 	border: 1px solid var(--background-modifier-border);
 	background: var(--background-secondary);
