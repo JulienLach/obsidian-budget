@@ -75,19 +75,20 @@ export function renderDashboard(
 	container.empty();
 	container.addClass("budget-dashboard");
 
-	container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Budget mensuel" });
-	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
-
-	for (const person of data.people) {
-		renderPersonColumn(columns, person, callbacks, autoEditLocation);
-	}
-
-	const addPersonButton = container.createEl("button", {
+	const budgetHeader = container.createDiv({ cls: "budget-dashboard__group-header" });
+	budgetHeader.createEl("h3", { cls: "budget-dashboard__group-title", text: "Budget mensuel" });
+	const addPersonButton = budgetHeader.createEl("button", {
 		cls: "budget-dashboard__add-person",
 		text: "+ Ajouter une personne",
 	});
 	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
+
+	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
+
+	for (const person of data.people) {
+		renderPersonColumn(columns, person, callbacks, autoEditLocation);
+	}
 
 	if (data.people.length > 0) {
 		container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Investissements" });

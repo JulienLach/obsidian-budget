@@ -43,6 +43,24 @@
 	margin-top: 1.5rem;
 }
 
+/* Titre de groupe accompagné d'une action (ex. "+ Ajouter une personne") —
+   le wrapper porte l'espacement entre groupes à la place du h3 qu'il
+   contient, qui se retrouve alors sans marge propre. */
+.budget-dashboard__group-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.5rem;
+}
+
+.budget-dashboard__group-header:not(:first-child) {
+	margin-top: 1.5rem;
+}
+
+.budget-dashboard__group-header .budget-dashboard__group-title {
+	margin: 0;
+}
+
 .budget-dashboard__columns {
 	display: flex;
 	flex-wrap: wrap;
@@ -425,7 +443,7 @@
 }
 
 .budget-dashboard__add-person {
-	align-self: flex-end;
+	margin-top: 0;
 }
 
 .budget-dashboard__add-item:hover,
