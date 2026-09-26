@@ -1,5 +1,5 @@
 import { AddItemTarget } from "./budgetMutations";
-import { computeSynthesis, sumLineItems } from "./budgetMath";
+import { computeHouseholdSynthesis, computeSynthesis, sumLineItems } from "./budgetMath";
 import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person, PersonSynthesis } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
@@ -98,7 +98,27 @@ export function renderDashboard(
 	}
 
 	container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Frais annexes" });
-	renderCommonColumn(container, data.commonBlocks, callbacks, autoEditLocation);
+	const bottomRow = container.createDiv({ cls: "budget-dashboard__columns" });
+	renderCommonColumn(bottomRow, data.commonBlocks, callbacks, autoEditLocation);
+	if (data.people.length > 0) {
+		renderHouseholdCard(bottomRow, data);
+	}
+}
+
+function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
+	const synthesis = computeHouseholdSynthesis(data);
+	const card = parent.createDiv({ cls: "budget-dashboard__household" });
+	card.createEl("h3", { text: "Total foyer" });
+
+	card.createDiv({ text: `Revenus : ${formatAmount(synthesis.income)}` });
+	card.createDiv({ text: `Dépenses : ${formatAmount(synthesis.expenses)}` });
+	card.createDiv({ text: `Épargne : ${formatAmount(synthesis.savings)}` });
+	card.createDiv({
+		cls: "budget-dashboard__total",
+		text: `Reste à vivre : ${formatAmount(synthesis.resteAVivre)}`,
+	});
+
+	renderAllocationBar(card, synthesis);
 }
 
 function renderPersonColumn(

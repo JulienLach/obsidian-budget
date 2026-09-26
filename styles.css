@@ -370,12 +370,23 @@
 }
 
 .budget-dashboard__common {
-	align-self: flex-start;
-	width: 50%;
+	flex: 1 1 320px;
 	border-radius: 8px;
 	border: 1px solid var(--background-modifier-border);
 	background: var(--background-secondary);
 	padding: 1rem;
+}
+
+.budget-dashboard__household {
+	flex: 1 1 260px;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	padding: 1rem;
+}
+
+.budget-dashboard__household h3 {
+	margin: 0 0 0.5rem 0;
 }
 
 .budget-dashboard__block {
