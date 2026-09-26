@@ -36,6 +36,8 @@ function createEmptyPerson(): Person {
 		expenses: [],
 		versementCommun: [],
 		savings: [],
+		investments: [],
+		ceilings: [],
 	};
 }
 

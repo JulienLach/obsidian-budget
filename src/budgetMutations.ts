@@ -34,6 +34,10 @@ function withPersonItems(person: Person, section: ItemSection, transform: (items
 			return { ...person, versementCommun: transform(person.versementCommun) };
 		case "expenses":
 			return { ...person, expenses: transform(person.expenses) as ExpenseItem[] };
+		case "investments":
+			return { ...person, investments: transform(person.investments) };
+		case "ceilings":
+			return { ...person, ceilings: transform(person.ceilings) };
 	}
 }
 

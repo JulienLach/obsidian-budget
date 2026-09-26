@@ -186,6 +186,78 @@
 	font-size: 0.9em;
 }
 
+/* Jauge de remplissage sous chaque ligne "Plafonds d'épargne" (LDDS, LEP,
+   Livret A...) — la couleur de la personne convient ici : contrairement à la
+   barre de répartition ou au donut, il n'y a pas de comparaison entre
+   catégories à préserver, juste "cette ligne à moi est remplie à X %". */
+.budget-dashboard__ceiling-track {
+	height: 6px;
+	border-radius: 999px;
+	background: var(--background-modifier-border);
+	overflow: hidden;
+	margin: 0.1rem 0 0.5rem 1.3rem;
+}
+
+.budget-dashboard__ceiling-fill {
+	height: 100%;
+	background: var(--budget-person-color, var(--interactive-accent));
+}
+
+/* Donut de répartition des investissements (assurance vie, PEA, ...), en €.
+   Conic-gradient pur CSS — pas de librairie de charts. Palette catégorielle
+   fixe définie dans dashboardRenderer.ts (INVESTMENT_PALETTE), déjà validée
+   CVD + contraste pour les deux thèmes. */
+.budget-dashboard__invest-chart {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-top: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.budget-dashboard__invest-empty {
+	color: var(--text-muted);
+	font-size: 0.85em;
+	font-style: italic;
+}
+
+.budget-dashboard__donut {
+	position: relative;
+	width: 88px;
+	height: 88px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.budget-dashboard__donut::after {
+	content: "";
+	position: absolute;
+	inset: 22%;
+	border-radius: 50%;
+	background: var(--background-secondary);
+}
+
+.budget-dashboard__invest-legend {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+
+.budget-dashboard__invest-legend-item {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.budget-dashboard__invest-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
 /* Barre de répartition Dépenses / Épargne / Reste à vivre, en part du revenu.
    Remplace l'ancienne jauge à un seul segment (taux d'épargne seul) qui ne
    montrait pas où va le reste de l'argent. Couleurs catégorielles fixes

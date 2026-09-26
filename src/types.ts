@@ -15,6 +15,10 @@ export interface Person {
 	expenses: ExpenseItem[];
 	versementCommun: LineItem[];
 	savings: LineItem[];
+	/** Amounts actually invested (assurance vie, PEA, ...) — feeds the investment doughnut, in euros. */
+	investments: LineItem[];
+	/** Regulated savings accounts (LDDS, LEP, Livret A, ...) — `amount` holds a 0-100 fill rate against the legal ceiling, not a euro value. */
+	ceilings: LineItem[];
 }
 
 export interface CommonBlock {
@@ -40,7 +44,7 @@ export interface PersonSynthesis extends PersonTotals {
 	tauxResteRevenu: number;
 }
 
-export type ItemSection = "income" | "expenses" | "versementCommun" | "savings";
+export type ItemSection = "income" | "expenses" | "versementCommun" | "savings" | "investments" | "ceilings";
 
 export type ItemLocation =
 	| { kind: "personItem"; section: ItemSection; personId: string; index: number }

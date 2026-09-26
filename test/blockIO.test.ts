@@ -20,6 +20,8 @@ describe("parseBudgetBlock", () => {
 					expenses: [{ label: "Loyer", amount: 600, cc: true }],
 					versementCommun: [{ label: "Compte commun", amount: 150 }],
 					savings: [{ label: "Épargne", amount: 300 }],
+					investments: [{ label: "PEA", amount: 5000 }],
+					ceilings: [{ label: "LDDS", amount: 40 }],
 				},
 			],
 			commonBlocks: [{ title: "Frais annuels", items: [{ label: "CT", amount: 35 }] }],
@@ -31,6 +33,8 @@ describe("parseBudgetBlock", () => {
 		expect(data.people[0].name).toBe("Alice");
 		expect(data.people[0].expenses[0].cc).toBe(true);
 		expect(data.people[0].versementCommun[0].amount).toBe(150);
+		expect(data.people[0].investments[0].amount).toBe(5000);
+		expect(data.people[0].ceilings[0].amount).toBe(40);
 		expect(data.commonBlocks[0].title).toBe("Frais annuels");
 	});
 
@@ -41,6 +45,8 @@ describe("parseBudgetBlock", () => {
 		expect(data.people[0].expenses).toEqual([]);
 		expect(data.people[0].versementCommun).toEqual([]);
 		expect(data.people[0].savings).toEqual([]);
+		expect(data.people[0].investments).toEqual([]);
+		expect(data.people[0].ceilings).toEqual([]);
 		expect(data.commonBlocks).toEqual([]);
 	});
 
@@ -117,6 +123,8 @@ describe("serializeBudgetData", () => {
 					expenses: [],
 					versementCommun: [],
 					savings: [],
+					investments: [],
+					ceilings: [],
 				},
 			],
 			commonBlocks: [],

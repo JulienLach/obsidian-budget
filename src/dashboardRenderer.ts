@@ -25,7 +25,20 @@ const SECTION_LABELS: Record<ItemSection, string> = {
 	expenses: "Dépenses",
 	versementCommun: "Versement compte commun",
 	savings: "Épargne",
+	investments: "Investissements",
+	ceilings: "Plafonds d'épargne",
 };
+
+/** Sections whose `amount` field actually holds a 0-100 fill rate, not a euro value. */
+const PERCENT_SECTIONS: ItemSection[] = ["ceilings"];
+
+function isPercentSection(section: ItemSection): boolean {
+	return PERCENT_SECTIONS.includes(section);
+}
+
+function formatSectionValue(section: ItemSection, value: number): string {
+	return isPercentSection(section) ? formatPercent(value) : formatAmount(value);
+}
 
 function locationsEqual(a: ItemLocation, b: ItemLocation | null): boolean {
 	if (!b || a.kind !== b.kind) return false;
@@ -106,6 +119,10 @@ function renderPersonColumn(
 		renderSection(column, person, section, callbacks, autoEditLocation);
 	});
 
+	renderSection(column, person, "investments", callbacks, autoEditLocation);
+	renderInvestmentChart(column, person);
+	renderSection(column, person, "ceilings", callbacks, autoEditLocation);
+
 	renderSynthesis(column, person);
 }
 
@@ -126,12 +143,65 @@ function renderSection(
 	});
 
 	const total = sumLineItems(items);
+	const isPercent = isPercentSection(section);
+	const aggregate = isPercent && items.length > 0 ? total / items.length : total;
+	const aggregateLabel = isPercent ? "Moyenne" : "Total";
 	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
-	footer.createDiv({ cls: "budget-dashboard__total", text: `Total : ${formatAmount(total)}` });
+	footer.createDiv({
+		cls: "budget-dashboard__total",
+		text: `${aggregateLabel} : ${formatSectionValue(section, aggregate)}`,
+	});
 
 	const addButton = footer.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
 	preventFocusLoss(addButton);
 	addButton.addEventListener("click", () => callbacks.onAddItem({ kind: "personItem", section, personId: person.id }));
+}
+
+/* Palette catégorielle fixe pour les lignes d'investissement (Assurance vie,
+   PEA, ...) — distincte de celle de la barre de répartition Revenus/Dépenses/
+   Épargne pour ne pas laisser croire que les couleurs se correspondent d'un
+   graphique à l'autre. Validée CVD + contraste clair/sombre via
+   dataviz/scripts/validate_palette.js (un seul jeu de couleurs, déjà conforme
+   aux deux thèmes). Au-delà de 4 lignes les couleurs se répètent — acceptable
+   ici vu le nombre réaliste de supports d'investissement par personne. */
+const INVESTMENT_PALETTE = ["#3D8FC4", "#C4551A", "#8B5FA8", "#007A5E"];
+
+function renderInvestmentChart(column: HTMLElement, person: Person): void {
+	const items = person.investments;
+	const total = sumLineItems(items);
+	const box = column.createDiv({ cls: "budget-dashboard__invest-chart" });
+
+	if (items.length === 0 || total <= 0) {
+		box.createDiv({
+			cls: "budget-dashboard__invest-empty",
+			text: "Aucun investissement renseigné pour l'instant.",
+		});
+		return;
+	}
+
+	const donut = box.createDiv({ cls: "budget-dashboard__donut" });
+	const stops: string[] = [];
+	let cursor = 0;
+	items.forEach((item, index) => {
+		const color = INVESTMENT_PALETTE[index % INVESTMENT_PALETTE.length];
+		const share = Math.max(0, item.amount) / total;
+		const start = cursor * 360;
+		cursor += share;
+		const end = cursor * 360;
+		stops.push(`${color} ${start}deg ${end}deg`);
+	});
+	donut.style.background = `conic-gradient(${stops.join(", ")})`;
+
+	const legend = box.createDiv({ cls: "budget-dashboard__invest-legend" });
+	items.forEach((item, index) => {
+		const color = INVESTMENT_PALETTE[index % INVESTMENT_PALETTE.length];
+		const share = (Math.max(0, item.amount) / total) * 100;
+
+		const legendItem = legend.createDiv({ cls: "budget-dashboard__invest-legend-item" });
+		const dot = legendItem.createSpan({ cls: "budget-dashboard__invest-dot" });
+		dot.style.background = color;
+		legendItem.createSpan({ text: `${item.label} — ${formatAmount(item.amount)} (${formatPercent(share)})` });
+	});
 }
 
 function setupDragAndDrop(row: HTMLElement, location: ItemLocation, callbacks: DashboardCallbacks): void {
@@ -189,6 +259,7 @@ function renderItemRow(
 
 	const isExpense = location.kind === "personItem" && location.section === "expenses";
 	const isCC = isExpense && (item as ExpenseItem).cc === true;
+	const isCeiling = location.kind === "personItem" && location.section === "ceilings";
 
 	if (isExpense) {
 		const ccToggle = row.createEl("label", {
@@ -202,11 +273,17 @@ function renderItemRow(
 	}
 
 	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), autoEdit);
-	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount));
+	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount), isCeiling ? "percent" : "eur");
 
 	const removeButton = row.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
 	preventFocusLoss(removeButton);
 	removeButton.addEventListener("click", () => callbacks.onRemoveItem(location));
+
+	if (isCeiling) {
+		const track = sectionEl.createDiv({ cls: "budget-dashboard__ceiling-track" });
+		const fill = track.createDiv({ cls: "budget-dashboard__ceiling-fill" });
+		fill.style.width = `${Math.max(0, Math.min(100, item.amount))}%`;
+	}
 }
 
 interface AllocationSegment {
@@ -305,12 +382,22 @@ function createEditableLabel(row: HTMLElement, value: string, onChange: (value: 
 	}
 }
 
-function createEditableAmount(row: HTMLElement, value: number, onChange: (value: number) => void): void {
-	const span = row.createSpan({ cls: "budget-dashboard__amount", text: formatAmount(value) });
+function createEditableAmount(
+	row: HTMLElement,
+	value: number,
+	onChange: (value: number) => void,
+	unit: "eur" | "percent" = "eur"
+): void {
+	const formatter = unit === "percent" ? formatPercent : formatAmount;
+	const span = row.createSpan({ cls: "budget-dashboard__amount", text: formatter(value) });
 	span.addEventListener("click", () => {
 		const input = document.createElement("input");
 		input.type = "number";
-		input.step = "0.01";
+		input.step = unit === "percent" ? "1" : "0.01";
+		if (unit === "percent") {
+			input.min = "0";
+			input.max = "100";
+		}
 		input.value = String(value);
 		span.replaceWith(input);
 		input.focus();

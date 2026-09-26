@@ -13,6 +13,8 @@ const alice: Person = {
 	],
 	versementCommun: [],
 	savings: [{ label: "Épargne mensuelle", amount: 300 }],
+	investments: [],
+	ceilings: [],
 };
 
 describe("sumLineItems", () => {

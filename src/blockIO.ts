@@ -50,6 +50,8 @@ function toPerson(value: any): Person {
 		expenses: Array.isArray(value?.expenses) ? value.expenses.map(toExpenseItem) : [],
 		versementCommun: Array.isArray(value?.versementCommun) ? value.versementCommun.map(toLineItem) : [],
 		savings: Array.isArray(value?.savings) ? value.savings.map(toLineItem) : [],
+		investments: Array.isArray(value?.investments) ? value.investments.map(toLineItem) : [],
+		ceilings: Array.isArray(value?.ceilings) ? value.ceilings.map(toLineItem) : [],
 	};
 }
 

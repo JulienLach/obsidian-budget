@@ -25,6 +25,8 @@ function baseData(): BudgetData {
 				expenses: [{ label: "Loyer", amount: 600, cc: true }],
 				versementCommun: [],
 				savings: [{ label: "Épargne", amount: 300 }],
+				investments: [{ label: "PEA", amount: 1000 }],
+				ceilings: [{ label: "LDDS", amount: 50 }],
 			},
 		],
 		commonBlocks: [{ title: "Frais annuels", items: [{ label: "CT", amount: 35 }] }],
@@ -95,6 +97,8 @@ describe("moveItem", () => {
 					expenses: [],
 					versementCommun: [],
 					savings: [],
+					investments: [],
+					ceilings: [],
 				},
 			],
 			commonBlocks: [
@@ -191,6 +195,8 @@ describe("addPerson / removePerson", () => {
 			expenses: [],
 			versementCommun: [],
 			savings: [],
+			investments: [],
+			ceilings: [],
 		});
 
 		expect(next.people).toHaveLength(2);
@@ -234,6 +240,46 @@ describe("addCommonBlock / removeCommonBlock", () => {
 		const next = removeCommonBlock(data, 0);
 
 		expect(next.commonBlocks).toEqual([]);
+	});
+});
+
+describe("sections investments / ceilings", () => {
+	it("modifie le montant d'une ligne d'investissement", () => {
+		const data = baseData();
+		const next = updateItemAmount(data, { kind: "personItem", section: "investments", personId: "alice", index: 0 }, 1500);
+
+		expect(next.people[0].investments[0].amount).toBe(1500);
+		expect(data.people[0].investments[0].amount).toBe(1000);
+	});
+
+	it("modifie le taux de remplissage d'un plafond d'épargne", () => {
+		const data = baseData();
+		const next = updateItemAmount(data, { kind: "personItem", section: "ceilings", personId: "alice", index: 0 }, 80);
+
+		expect(next.people[0].ceilings[0].amount).toBe(80);
+	});
+
+	it("ajoute une ligne d'investissement", () => {
+		const data = baseData();
+		const next = addItem(data, { kind: "personItem", section: "investments", personId: "alice" }, { label: "Assurance vie", amount: 3000 });
+
+		expect(next.people[0].investments).toHaveLength(2);
+		expect(next.people[0].investments[1]).toEqual({ label: "Assurance vie", amount: 3000 });
+	});
+
+	it("retire une ligne de plafond d'épargne", () => {
+		const data = baseData();
+		const next = removeItem(data, { kind: "personItem", section: "ceilings", personId: "alice", index: 0 });
+
+		expect(next.people[0].ceilings).toEqual([]);
+	});
+
+	it("déplace une ligne d'investissement", () => {
+		const data = baseData();
+		const withTwo = addItem(data, { kind: "personItem", section: "investments", personId: "alice" }, { label: "Livret", amount: 500 });
+		const next = moveItem(withTwo, { kind: "personItem", section: "investments", personId: "alice", index: 1 }, 0);
+
+		expect(next.people[0].investments.map((item) => item.label)).toEqual(["Livret", "PEA"]);
 	});
 });
 
