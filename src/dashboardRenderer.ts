@@ -147,7 +147,9 @@ function renderInvestmentColumn(
 
 	renderSection(column, person, "investments", callbacks, autoEditLocation);
 	renderInvestmentChart(column, person);
-	renderSection(column, person, "ceilings", callbacks, autoEditLocation);
+	if (person.ceilings.length > 0) {
+		renderSection(column, person, "ceilings", callbacks, autoEditLocation);
+	}
 }
 
 function renderSection(
