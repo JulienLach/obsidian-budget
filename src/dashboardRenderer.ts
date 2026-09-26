@@ -1,5 +1,5 @@
 import { AddItemTarget } from "./budgetMutations";
-import { computeHouseholdSynthesis, computeSynthesis, sumLineItems } from "./budgetMath";
+import { computeHouseholdIncome, computeSynthesis, sumLineItems } from "./budgetMath";
 import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person, PersonSynthesis } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
@@ -106,19 +106,14 @@ export function renderDashboard(
 }
 
 function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
-	const synthesis = computeHouseholdSynthesis(data);
+	const income = computeHouseholdIncome(data);
 	const card = parent.createDiv({ cls: "budget-dashboard__household" });
 	card.createEl("h3", { text: "Total foyer" });
 
-	card.createDiv({ text: `Revenus : ${formatAmount(synthesis.income)}` });
-	card.createDiv({ text: `Dépenses : ${formatAmount(synthesis.expenses)}` });
-	card.createDiv({ text: `Épargne : ${formatAmount(synthesis.savings)}` });
 	card.createDiv({
 		cls: "budget-dashboard__total",
-		text: `Reste à vivre : ${formatAmount(synthesis.resteAVivre)}`,
+		text: `Revenus : ${formatAmount(income)}`,
 	});
-
-	renderAllocationBar(card, synthesis);
 }
 
 function renderPersonColumn(

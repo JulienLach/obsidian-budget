@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeHouseholdSynthesis, computeSynthesis, computeTotals, sumLineItems } from "../src/budgetMath";
+import { computeHouseholdIncome, computeSynthesis, computeTotals, sumLineItems } from "../src/budgetMath";
 import { BudgetData, Person } from "../src/types";
 
 const alice: Person = {
@@ -60,7 +60,7 @@ describe("computeSynthesis", () => {
 	});
 });
 
-describe("computeHouseholdSynthesis", () => {
+describe("computeHouseholdIncome", () => {
 	const bob: Person = {
 		id: "bob",
 		name: "Bob",
@@ -73,23 +73,13 @@ describe("computeHouseholdSynthesis", () => {
 		ceilings: [],
 	};
 
-	it("additionne les totaux de toutes les personnes du foyer", () => {
+	it("additionne les revenus de toutes les personnes du foyer", () => {
 		const data: BudgetData = { people: [alice, bob], commonBlocks: [] };
-		const synthesis = computeHouseholdSynthesis(data);
-
-		expect(synthesis.income).toBe(5000);
-		expect(synthesis.expenses).toBe(1200);
-		expect(synthesis.savings).toBe(400);
-		expect(synthesis.resteAVivre).toBe(3400);
+		expect(computeHouseholdIncome(data)).toBe(5000);
 	});
 
-	it("retourne des totaux nuls sans division par zéro pour un foyer sans personne", () => {
+	it("retourne 0 pour un foyer sans personne", () => {
 		const data: BudgetData = { people: [], commonBlocks: [] };
-		const synthesis = computeHouseholdSynthesis(data);
-
-		expect(synthesis.income).toBe(0);
-		expect(synthesis.resteAVivre).toBe(0);
-		expect(synthesis.tauxEpargne).toBe(0);
-		expect(synthesis.tauxResteRevenu).toBe(0);
+		expect(computeHouseholdIncome(data)).toBe(0);
 	});
 });
