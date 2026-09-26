@@ -104,6 +104,26 @@ export function renderDashboard(
 	if (data.people.length > 0) {
 		renderHouseholdCard(bottomRow, data);
 	}
+
+	if (data.people.length > 0) {
+		container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Répartition des dépenses" });
+		const expenseColumns = container.createDiv({ cls: "budget-dashboard__columns" });
+		for (const person of data.people) {
+			renderExpenseBreakdownColumn(expenseColumns, person);
+		}
+	}
+}
+
+function renderExpenseBreakdownColumn(parent: HTMLElement, person: Person): void {
+	const column = parent.createDiv({ cls: "budget-dashboard__person" });
+	if (CSS.supports("color", person.color)) {
+		column.style.setProperty("--budget-person-color", person.color);
+	}
+
+	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
+	header.createSpan({ text: person.name });
+
+	renderExpenseChart(column, person);
 }
 
 function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
@@ -205,6 +225,37 @@ function renderSection(
 	addButton.addEventListener("click", () => callbacks.onAddItem({ kind: "personItem", section, personId: person.id }));
 }
 
+interface DonutSegment {
+	label: string;
+	amount: number;
+	color: string;
+}
+
+/** Donut + légende génériques, en pur CSS (conic-gradient) — pas de librairie de charts. Partagé par les investissements et la répartition des dépenses. */
+function renderDonut(box: HTMLElement, segments: DonutSegment[], total: number): void {
+	const donut = box.createDiv({ cls: "budget-dashboard__donut" });
+	const stops: string[] = [];
+	let cursor = 0;
+	segments.forEach((segment) => {
+		const share = Math.max(0, segment.amount) / total;
+		const start = cursor * 360;
+		cursor += share;
+		const end = cursor * 360;
+		stops.push(`${segment.color} ${start}deg ${end}deg`);
+	});
+	donut.style.background = `conic-gradient(${stops.join(", ")})`;
+
+	const legend = box.createDiv({ cls: "budget-dashboard__invest-legend" });
+	segments.forEach((segment) => {
+		const share = (Math.max(0, segment.amount) / total) * 100;
+
+		const legendItem = legend.createDiv({ cls: "budget-dashboard__invest-legend-item" });
+		const dot = legendItem.createSpan({ cls: "budget-dashboard__invest-dot" });
+		dot.style.background = segment.color;
+		legendItem.createSpan({ text: `${segment.label} — ${formatAmount(segment.amount)} (${formatPercent(share)})` });
+	});
+}
+
 /* Palette catégorielle fixe pour les lignes d'investissement (Assurance vie,
    PEA, ...) — distincte de celle de la barre de répartition Revenus/Dépenses/
    Épargne pour ne pas laisser croire que les couleurs se correspondent d'un
@@ -227,29 +278,51 @@ function renderInvestmentChart(column: HTMLElement, person: Person): void {
 		return;
 	}
 
-	const donut = box.createDiv({ cls: "budget-dashboard__donut" });
-	const stops: string[] = [];
-	let cursor = 0;
-	items.forEach((item, index) => {
-		const color = INVESTMENT_PALETTE[index % INVESTMENT_PALETTE.length];
-		const share = Math.max(0, item.amount) / total;
-		const start = cursor * 360;
-		cursor += share;
-		const end = cursor * 360;
-		stops.push(`${color} ${start}deg ${end}deg`);
-	});
-	donut.style.background = `conic-gradient(${stops.join(", ")})`;
+	const segments: DonutSegment[] = items.map((item, index) => ({
+		label: item.label,
+		amount: item.amount,
+		color: INVESTMENT_PALETTE[index % INVESTMENT_PALETTE.length],
+	}));
+	renderDonut(box, segments, total);
+}
 
-	const legend = box.createDiv({ cls: "budget-dashboard__invest-legend" });
-	items.forEach((item, index) => {
-		const color = INVESTMENT_PALETTE[index % INVESTMENT_PALETTE.length];
-		const share = (Math.max(0, item.amount) / total) * 100;
+/* Palette distincte des deux autres graphiques (barre de répartition et donut
+   investissements) — validée CVD + contraste clair/sombre. Les dépenses
+   peuvent compter beaucoup plus de lignes qu'il n'y a de couleurs : au-delà
+   de EXPENSE_CHART_TOP_N, le reste est regroupé dans une part "Autres" grise
+   plutôt que de faire tourner la palette (des couleurs répétées sur un
+   camembert à 10+ parts ne veulent plus rien dire). */
+const EXPENSE_PALETTE = ["#0A9490", "#C2255C", "#B8860B", "#4A5A99"];
+const EXPENSE_OTHER_COLOR = "#9AA0A6";
+const EXPENSE_CHART_TOP_N = 4;
 
-		const legendItem = legend.createDiv({ cls: "budget-dashboard__invest-legend-item" });
-		const dot = legendItem.createSpan({ cls: "budget-dashboard__invest-dot" });
-		dot.style.background = color;
-		legendItem.createSpan({ text: `${item.label} — ${formatAmount(item.amount)} (${formatPercent(share)})` });
-	});
+function renderExpenseChart(column: HTMLElement, person: Person): void {
+	const items = [...person.expenses].sort((a, b) => b.amount - a.amount);
+	const total = sumLineItems(items);
+	const box = column.createDiv({ cls: "budget-dashboard__invest-chart" });
+
+	if (items.length === 0 || total <= 0) {
+		box.createDiv({
+			cls: "budget-dashboard__invest-empty",
+			text: "Aucune dépense renseignée pour l'instant.",
+		});
+		return;
+	}
+
+	const top = items.slice(0, EXPENSE_CHART_TOP_N);
+	const rest = items.slice(EXPENSE_CHART_TOP_N);
+	const restSum = sumLineItems(rest);
+
+	const segments: DonutSegment[] = top.map((item, index) => ({
+		label: item.label,
+		amount: item.amount,
+		color: EXPENSE_PALETTE[index % EXPENSE_PALETTE.length],
+	}));
+	if (restSum > 0) {
+		segments.push({ label: `Autres (${rest.length})`, amount: restSum, color: EXPENSE_OTHER_COLOR });
+	}
+
+	renderDonut(box, segments, total);
 }
 
 function setupDragAndDrop(row: HTMLElement, location: ItemLocation, callbacks: DashboardCallbacks): void {
