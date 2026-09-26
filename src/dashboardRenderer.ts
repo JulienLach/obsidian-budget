@@ -97,6 +97,7 @@ export function renderDashboard(
 		}
 	}
 
+	container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Frais annexes" });
 	renderCommonColumn(container, data.commonBlocks, callbacks, autoEditLocation);
 }
 
@@ -366,7 +367,6 @@ function renderCommonColumn(
 	autoEditLocation: ItemLocation | null
 ): void {
 	const column = container.createDiv({ cls: "budget-dashboard__common" });
-	column.createEl("h3", { text: "Frais annexes" });
 
 	blocks.forEach((block, blockIndex) => {
 		const blockEl = column.createDiv({ cls: "budget-dashboard__block" });
