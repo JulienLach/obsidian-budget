@@ -209,7 +209,7 @@ function renderSection(
 	const isPercent = isPercentSection(section);
 	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
 
-	// Une moyenne de zéro ligne n'est pas une donnée, juste un 0 fabriqué — on
+	// Une moyenne de zéro ligne n'est pas une donnée, juste un 0 fabriqué - on
 	// ne l'affiche pas. Un total en euros sur une liste vide reste correct.
 	if (!(isPercent && items.length === 0)) {
 		const aggregate = isPercent ? total / items.length : total;
@@ -232,13 +232,13 @@ interface DonutSegment {
 }
 
 /**
- * Donut + légende génériques, en pur CSS (conic-gradient) — pas de librairie
+ * Donut + légende génériques, en pur CSS (conic-gradient) - pas de librairie
  * de charts. Partagé par les investissements et la répartition des dépenses.
  *
  * `legendSegments` peut différer de `segments` : le donut lui-même reste
  * lisible avec un nombre limité de parts (au-delà, plus aucune couleur n'est
  * distinguable), mais la légende peut lister chaque ligne individuellement
- * avec son propre pourcentage — rien n'est perdu, juste regroupé visuellement
+ * avec son propre pourcentage - rien n'est perdu, juste regroupé visuellement
  * dans le camembert.
  */
 function renderDonut(
@@ -266,16 +266,16 @@ function renderDonut(
 		const legendItem = legend.createDiv({ cls: "budget-dashboard__invest-legend-item" });
 		const dot = legendItem.createSpan({ cls: "budget-dashboard__invest-dot" });
 		dot.style.background = segment.color;
-		legendItem.createSpan({ text: `${segment.label} — ${formatAmount(segment.amount)} (${formatPercent(share)})` });
+		legendItem.createSpan({ text: `${segment.label} - ${formatAmount(segment.amount)} (${formatPercent(share)})` });
 	});
 }
 
 /* Palette catégorielle fixe pour les lignes d'investissement (Assurance vie,
-   PEA, ...) — distincte de celle de la barre de répartition Revenus/Dépenses/
+   PEA, ...) - distincte de celle de la barre de répartition Revenus/Dépenses/
    Épargne pour ne pas laisser croire que les couleurs se correspondent d'un
    graphique à l'autre. Validée CVD + contraste clair/sombre via
    dataviz/scripts/validate_palette.js (un seul jeu de couleurs, déjà conforme
-   aux deux thèmes). Au-delà de 4 lignes les couleurs se répètent — acceptable
+   aux deux thèmes). Au-delà de 4 lignes les couleurs se répètent - acceptable
    ici vu le nombre réaliste de supports d'investissement par personne. */
 const INVESTMENT_PALETTE = ["#3D8FC4", "#C4551A", "#8B5FA8", "#007A5E"];
 
@@ -301,7 +301,7 @@ function renderInvestmentChart(column: HTMLElement, person: Person): void {
 }
 
 /* Palette distincte des deux autres graphiques (barre de répartition et donut
-   investissements) — validée CVD + contraste clair/sombre. Les dépenses
+   investissements) - validée CVD + contraste clair/sombre. Les dépenses
    peuvent compter beaucoup plus de lignes qu'il n'y a de couleurs : au-delà
    de EXPENSE_CHART_TOP_N, le reste est regroupé dans une part "Autres" grise
    plutôt que de faire tourner la palette (des couleurs répétées sur un
@@ -337,7 +337,7 @@ function renderExpenseChart(column: HTMLElement, person: Person): void {
 	}
 
 	// Chaque ligne individuellement, même celles regroupées dans la part
-	// "Autres" du donut — leur pastille reprend la couleur grise de cette
+	// "Autres" du donut - leur pastille reprend la couleur grise de cette
 	// part pour montrer visuellement à quel groupe elles appartiennent.
 	const legendSegments: DonutSegment[] = items.map((item, index) => ({
 		label: item.label,
@@ -467,7 +467,7 @@ function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis): void
 
 		const legendItem = legend.createDiv({ cls: "budget-dashboard__allocation-legend-item" });
 		legendItem.createSpan({ cls: `budget-dashboard__allocation-dot ${cls}` });
-		legendItem.createSpan({ text: `${label} — ${formatAmount(rawValue)}` });
+		legendItem.createSpan({ text: `${label} - ${formatAmount(rawValue)}` });
 	});
 }
 

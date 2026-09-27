@@ -95,7 +95,7 @@ export function renderBudgetBlock(
 					replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
 				);
 			} catch (error) {
-				new Notice(`Budget : échec de l'enregistrement — ${(error as Error).message}`);
+				new Notice(`Budget : échec de l'enregistrement - ${(error as Error).message}`);
 			}
 		});
 		return pending;
