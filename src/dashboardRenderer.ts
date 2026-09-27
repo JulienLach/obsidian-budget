@@ -301,14 +301,18 @@ function renderInvestmentChart(column: HTMLElement, person: Person): void {
 }
 
 /* Palette distincte des deux autres graphiques (barre de répartition et donut
-   investissements) - validée CVD + contraste clair/sombre. Les dépenses
-   peuvent compter beaucoup plus de lignes qu'il n'y a de couleurs : au-delà
-   de EXPENSE_CHART_TOP_N, le reste est regroupé dans une part "Autres" grise
-   plutôt que de faire tourner la palette (des couleurs répétées sur un
-   camembert à 10+ parts ne veulent plus rien dire). */
-const EXPENSE_PALETTE = ["#0A9490", "#C2255C", "#B8860B", "#4A5A99"];
+   investissements) - validée CVD + contraste clair/sombre. 6 couleurs est déjà
+   la limite pratique : au-delà, des paires deviennent indistinguables même en
+   vision normale (vérifié via le validateur - plusieurs essais à 6 couleurs
+   différentes ont échoué avant celui-ci). Un poste est colorié s'il pèse au
+   moins EXPENSE_COLOR_MIN_SHARE du total ET s'il fait partie des
+   EXPENSE_PALETTE.length plus gros - au-delà (que ce soit parce qu'il y a
+   plus de 6 postes au-dessus du seuil, ou parce qu'il est sous le seuil), le
+   poste part dans la part "Autres" grise. Ses libellé/montant/pourcentage
+   individuels restent visibles dans la légende malgré tout. */
+const EXPENSE_PALETTE = ["#C87F00", "#2B8CBE", "#007A5E", "#D55E00", "#A6527D", "#B8860B"];
 const EXPENSE_OTHER_COLOR = "#9AA0A6";
-const EXPENSE_CHART_TOP_N = 4;
+const EXPENSE_COLOR_MIN_SHARE = 0.02;
 
 function renderExpenseChart(column: HTMLElement, person: Person): void {
 	const items = [...person.expenses].sort((a, b) => b.amount - a.amount);
@@ -323,14 +327,20 @@ function renderExpenseChart(column: HTMLElement, person: Person): void {
 		return;
 	}
 
-	const top = items.slice(0, EXPENSE_CHART_TOP_N);
-	const rest = items.slice(EXPENSE_CHART_TOP_N);
+	// `items` est trié par montant décroissant, donc les postes >= au seuil
+	// forment toujours un préfixe de la liste - pas besoin de filtrer puis
+	// re-trier, juste de compter combien qualifient.
+	const qualifyingCount = items.filter((item) => item.amount / total >= EXPENSE_COLOR_MIN_SHARE).length;
+	const coloredCount = Math.min(qualifyingCount, EXPENSE_PALETTE.length);
+
+	const top = items.slice(0, coloredCount);
+	const rest = items.slice(coloredCount);
 	const restSum = sumLineItems(rest);
 
 	const donutSegments: DonutSegment[] = top.map((item, index) => ({
 		label: item.label,
 		amount: item.amount,
-		color: EXPENSE_PALETTE[index % EXPENSE_PALETTE.length],
+		color: EXPENSE_PALETTE[index],
 	}));
 	if (restSum > 0) {
 		donutSegments.push({ label: `Autres (${rest.length})`, amount: restSum, color: EXPENSE_OTHER_COLOR });
@@ -342,7 +352,7 @@ function renderExpenseChart(column: HTMLElement, person: Person): void {
 	const legendSegments: DonutSegment[] = items.map((item, index) => ({
 		label: item.label,
 		amount: item.amount,
-		color: index < EXPENSE_CHART_TOP_N ? EXPENSE_PALETTE[index] : EXPENSE_OTHER_COLOR,
+		color: index < coloredCount ? EXPENSE_PALETTE[index] : EXPENSE_OTHER_COLOR,
 	}));
 
 	renderDonut(box, donutSegments, total, legendSegments);
