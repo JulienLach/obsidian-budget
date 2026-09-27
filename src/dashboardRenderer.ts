@@ -231,8 +231,22 @@ interface DonutSegment {
 	color: string;
 }
 
-/** Donut + légende génériques, en pur CSS (conic-gradient) — pas de librairie de charts. Partagé par les investissements et la répartition des dépenses. */
-function renderDonut(box: HTMLElement, segments: DonutSegment[], total: number): void {
+/**
+ * Donut + légende génériques, en pur CSS (conic-gradient) — pas de librairie
+ * de charts. Partagé par les investissements et la répartition des dépenses.
+ *
+ * `legendSegments` peut différer de `segments` : le donut lui-même reste
+ * lisible avec un nombre limité de parts (au-delà, plus aucune couleur n'est
+ * distinguable), mais la légende peut lister chaque ligne individuellement
+ * avec son propre pourcentage — rien n'est perdu, juste regroupé visuellement
+ * dans le camembert.
+ */
+function renderDonut(
+	box: HTMLElement,
+	segments: DonutSegment[],
+	total: number,
+	legendSegments: DonutSegment[] = segments
+): void {
 	const donut = box.createDiv({ cls: "budget-dashboard__donut" });
 	const stops: string[] = [];
 	let cursor = 0;
@@ -246,7 +260,7 @@ function renderDonut(box: HTMLElement, segments: DonutSegment[], total: number):
 	donut.style.background = `conic-gradient(${stops.join(", ")})`;
 
 	const legend = box.createDiv({ cls: "budget-dashboard__invest-legend" });
-	segments.forEach((segment) => {
+	legendSegments.forEach((segment) => {
 		const share = (Math.max(0, segment.amount) / total) * 100;
 
 		const legendItem = legend.createDiv({ cls: "budget-dashboard__invest-legend-item" });
@@ -313,16 +327,25 @@ function renderExpenseChart(column: HTMLElement, person: Person): void {
 	const rest = items.slice(EXPENSE_CHART_TOP_N);
 	const restSum = sumLineItems(rest);
 
-	const segments: DonutSegment[] = top.map((item, index) => ({
+	const donutSegments: DonutSegment[] = top.map((item, index) => ({
 		label: item.label,
 		amount: item.amount,
 		color: EXPENSE_PALETTE[index % EXPENSE_PALETTE.length],
 	}));
 	if (restSum > 0) {
-		segments.push({ label: `Autres (${rest.length})`, amount: restSum, color: EXPENSE_OTHER_COLOR });
+		donutSegments.push({ label: `Autres (${rest.length})`, amount: restSum, color: EXPENSE_OTHER_COLOR });
 	}
 
-	renderDonut(box, segments, total);
+	// Chaque ligne individuellement, même celles regroupées dans la part
+	// "Autres" du donut — leur pastille reprend la couleur grise de cette
+	// part pour montrer visuellement à quel groupe elles appartiennent.
+	const legendSegments: DonutSegment[] = items.map((item, index) => ({
+		label: item.label,
+		amount: item.amount,
+		color: index < EXPENSE_CHART_TOP_N ? EXPENSE_PALETTE[index] : EXPENSE_OTHER_COLOR,
+	}));
+
+	renderDonut(box, donutSegments, total, legendSegments);
 }
 
 function setupDragAndDrop(row: HTMLElement, location: ItemLocation, callbacks: DashboardCallbacks): void {
