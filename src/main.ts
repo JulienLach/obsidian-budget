@@ -1,5 +1,5 @@
-import { Plugin } from "obsidian";
-import { BUDGET_BLOCK_LANGUAGE } from "./blockIO";
+import { Notice, Plugin } from "obsidian";
+import { BUDGET_BLOCK_LANGUAGE, containsBudgetBlock } from "./blockIO";
 import { renderBudgetBlock } from "./dashboardController";
 
 const TEMPLATE = `{
@@ -29,6 +29,18 @@ export default class BudgetPlugin extends Plugin {
 				editor.replaceSelection(`\`\`\`${BUDGET_BLOCK_LANGUAGE}\n${TEMPLATE}\n\`\`\`\n`);
 			},
 		});
+
+		this.addRibbonIcon("dollar-sign", "Ouvrir le budget", () => this.openBudgetNote());
+	}
+
+	private async openBudgetNote(): Promise<void> {
+		for (const file of this.app.vault.getMarkdownFiles()) {
+			if (containsBudgetBlock(await this.app.vault.cachedRead(file))) {
+				await this.app.workspace.getLeaf(false).openFile(file);
+				return;
+			}
+		}
+		new Notice("Aucune note ne contient de bloc budget.");
 	}
 
 	onunload(): void {}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	BudgetParseError,
+	containsBudgetBlock,
 	parseBudgetBlock,
 	replaceBlockContent,
 	serializeBudgetData,
@@ -162,5 +163,25 @@ describe("replaceBlockContent", () => {
 		].join("\n");
 
 		expect(() => replaceBlockContent(fullText, 2, 4, '{\n  "people": []\n}')).toThrow(StaleBlockError);
+	});
+});
+
+describe("containsBudgetBlock", () => {
+	it("détecte un bloc budget dans une note", () => {
+		const content = ["# Budget", "", "```budget", '{ "people": [] }', "```"].join("\n");
+
+		expect(containsBudgetBlock(content)).toBe(true);
+	});
+
+	it("ignore une note sans bloc budget", () => {
+		expect(containsBudgetBlock("# Notes\n\n```js\nconst a = 1;\n```")).toBe(false);
+	});
+
+	it("ignore un bloc dont le langage commence seulement par budget", () => {
+		expect(containsBudgetBlock("```budget-old\n{}\n```")).toBe(false);
+	});
+
+	it("ignore le mot budget hors d'une ouverture de bloc", () => {
+		expect(containsBudgetBlock("Voir le ```budget``` dans le texte")).toBe(false);
 	});
 });
