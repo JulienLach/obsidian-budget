@@ -1,4 +1,4 @@
-import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person } from "./types";
+import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person, SectionTitles } from "./types";
 
 function replaceAt<T>(items: T[], index: number, updater: (item: T) => T): T[] {
 	return items.map((item, i) => (i === index ? updater(item) : item));
@@ -83,6 +83,22 @@ export function updateItemLabel(data: BudgetData, location: ItemLocation, label:
 	);
 }
 
+/**
+ * Renomme une section pour toutes les personnes. Un titre vide ou égal au titre par défaut
+ * retire le titre personnalisé : le titre par défaut suit alors la langue d'Obsidian.
+ */
+export function updateSectionTitle(data: BudgetData, section: ItemSection, title: string, defaultTitle: string): BudgetData {
+	const { sectionTitles, ...rest } = data;
+	const titles: SectionTitles = { ...sectionTitles };
+	const trimmed = title.trim();
+	if (trimmed.length === 0 || trimmed === defaultTitle) {
+		delete titles[section];
+	} else {
+		titles[section] = trimmed;
+	}
+	return Object.keys(titles).length > 0 ? { ...rest, sectionTitles: titles } : rest;
+}
+
 export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boolean): BudgetData {
 	if (location.kind !== "personItem" || location.section !== "expenses") {
 		return data;
@@ -128,6 +144,22 @@ export function addItem(data: BudgetData, target: AddItemTarget, item: LineItem)
 
 export function updatePersonColor(data: BudgetData, personId: string, color: string): BudgetData {
 	return withPerson(data, personId, (person) => ({ ...person, color }));
+}
+
+/** Un nom vide est ignoré : une colonne sans nom ne serait plus identifiable. */
+export function updatePersonName(data: BudgetData, personId: string, name: string): BudgetData {
+	const trimmed = name.trim();
+	return trimmed.length > 0 ? withPerson(data, personId, (person) => ({ ...person, name: trimmed })) : data;
+}
+
+/** Un titre vide est ignoré : un bloc sans titre ne serait plus identifiable. */
+export function updateCommonBlockTitle(data: BudgetData, blockIndex: number, title: string): BudgetData {
+	const trimmed = title.trim();
+	if (trimmed.length === 0) return data;
+	return {
+		...data,
+		commonBlocks: data.commonBlocks.map((block, index) => (index === blockIndex ? { ...block, title: trimmed } : block)),
+	};
 }
 
 export function addPerson(data: BudgetData, person: Person): BudgetData {

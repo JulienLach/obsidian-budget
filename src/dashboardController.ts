@@ -8,15 +8,18 @@ import {
 	removeCommonBlock,
 	removeItem,
 	removePerson,
+	updateCommonBlockTitle,
 	updateItemAmount,
 	updateItemCC,
 	updateItemLabel,
 	updatePersonColor,
+	updatePersonName,
+	updateSectionTitle,
 } from "./budgetMutations";
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
 import { renderDashboard } from "./dashboardRenderer";
 import { labelled, t } from "./i18n";
-import { BudgetData, ItemLocation, LineItem, Person } from "./types";
+import { BudgetData, ItemLocation, ItemSection, LineItem, Person } from "./types";
 import { WideNoteChild } from "./wideNote";
 
 let personCounter = 0;
@@ -117,6 +120,8 @@ export function renderBudgetBlock(
 			{
 				onAmountChange: (location: ItemLocation, amount: number) => rerender(updateItemAmount(data, location, amount)),
 				onLabelChange: (location: ItemLocation, label: string) => rerender(updateItemLabel(data, location, label)),
+				onSectionTitleChange: (section: ItemSection, title: string) =>
+					rerender(updateSectionTitle(data, section, title, t().sections[section])),
 				onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
 				onAddItem: (target: AddItemTarget) => {
 					const next = addItem(data, target, createEmptyLineItem());
@@ -128,6 +133,9 @@ export function renderBudgetBlock(
 				onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
 				onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
 				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
+				onPersonNameChange: (personId: string, name: string) => rerender(updatePersonName(data, personId, name)),
+				onCommonBlockTitleChange: (blockIndex: number, title: string) =>
+					rerender(updateCommonBlockTitle(data, blockIndex, title)),
 				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: t().newBlock, items: [] })),

@@ -1,5 +1,5 @@
 import { labelled, t } from "./i18n";
-import { BudgetData, CommonBlock, ExpenseItem, LineItem, Person } from "./types";
+import { BudgetData, CommonBlock, ExpenseItem, ITEM_SECTIONS, LineItem, Person, SectionTitles } from "./types";
 
 export const BUDGET_BLOCK_LANGUAGE = "budget";
 
@@ -77,6 +77,17 @@ function toCommonBlock(value: unknown): CommonBlock {
 	};
 }
 
+/** Garde seulement les titres non vides des sections connues ; null s'il n'en reste aucun. */
+function toSectionTitles(value: unknown): SectionTitles | null {
+	const source = asObject(value);
+	const titles: SectionTitles = {};
+	for (const section of ITEM_SECTIONS) {
+		const title = source[section];
+		if (typeof title === "string" && title.trim().length > 0) titles[section] = title.trim();
+	}
+	return Object.keys(titles).length > 0 ? titles : null;
+}
+
 function dedupePersonIds(people: Person[]): Person[] {
 	const seen = new Set<string>();
 	return people.map((person, index) => {
@@ -100,11 +111,15 @@ export function parseBudgetBlock(raw: string): BudgetData {
 	}
 
 	const root = asObject(parsed);
-	return {
-		...root,
+	const { sectionTitles: rawTitles, ...rest } = root;
+	const data: BudgetData = {
+		...rest,
 		people: dedupePersonIds(listOf(root.people, toPerson)),
 		commonBlocks: listOf(root.commonBlocks, toCommonBlock),
 	};
+	const sectionTitles = toSectionTitles(rawTitles);
+	if (sectionTitles) data.sectionTitles = sectionTitles;
+	return data;
 }
 
 export function serializeBudgetData(data: BudgetData): string {

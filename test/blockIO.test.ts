@@ -111,6 +111,33 @@ describe("parseBudgetBlock", () => {
 	});
 });
 
+describe("parseBudgetBlock / sectionTitles", () => {
+	it("lit les titres de section personnalisés", () => {
+		const data = parseBudgetBlock('{ "people": [], "sectionTitles": { "versementCommun": "Virement épargne" } }');
+
+		expect(data.sectionTitles).toEqual({ versementCommun: "Virement épargne" });
+	});
+
+	it("ignore les sections inconnues, les titres vides et les valeurs qui ne sont pas du texte", () => {
+		const data = parseBudgetBlock(
+			'{ "people": [], "sectionTitles": { "income": "Salaires", "unknown": "X", "savings": "  ", "expenses": 3 } }'
+		);
+
+		expect(data.sectionTitles).toEqual({ income: "Salaires" });
+	});
+
+	it("n'ajoute pas sectionTitles à un bloc qui n'en a pas", () => {
+		const data = parseBudgetBlock('{ "people": [] }');
+
+		expect(data).not.toHaveProperty("sectionTitles");
+	});
+
+	it("retire un sectionTitles invalide ou sans titre utilisable", () => {
+		expect(parseBudgetBlock('{ "people": [], "sectionTitles": "oops" }')).not.toHaveProperty("sectionTitles");
+		expect(parseBudgetBlock('{ "people": [], "sectionTitles": { "income": "" } }')).not.toHaveProperty("sectionTitles");
+	});
+});
+
 describe("serializeBudgetData", () => {
 	it("produit un JSON ré-analysable identique aux données d'origine", () => {
 		const data: BudgetData = {

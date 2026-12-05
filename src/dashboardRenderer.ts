@@ -1,7 +1,17 @@
 import { AddItemTarget } from "./budgetMutations";
 import { computeHouseholdIncome, computeSynthesis, sumLineItems } from "./budgetMath";
 import { labelled, t } from "./i18n";
-import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person, PersonSynthesis } from "./types";
+import {
+	BudgetData,
+	CommonBlock,
+	ExpenseItem,
+	ItemLocation,
+	ItemSection,
+	LineItem,
+	Person,
+	PersonSynthesis,
+	SectionTitles,
+} from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
 	button.addEventListener("mousedown", (event) => event.preventDefault());
@@ -10,11 +20,14 @@ function preventFocusLoss(button: HTMLElement): void {
 export interface DashboardCallbacks {
 	onAmountChange: (location: ItemLocation, amount: number) => void;
 	onLabelChange: (location: ItemLocation, label: string) => void;
+	onSectionTitleChange: (section: ItemSection, title: string) => void;
 	onRemoveItem: (location: ItemLocation) => void;
 	onAddItem: (target: AddItemTarget) => void;
 	onAddPerson: () => void;
 	onRemovePerson: (personId: string) => void;
 	onColorChange: (personId: string, color: string) => void;
+	onPersonNameChange: (personId: string, name: string) => void;
+	onCommonBlockTitleChange: (blockIndex: number, title: string) => void;
 	onCCChange: (location: ItemLocation, cc: boolean) => void;
 	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
@@ -90,15 +103,16 @@ export function renderDashboard(
 
 	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
 
+	const titles = data.sectionTitles ?? {};
 	for (const person of data.people) {
-		renderPersonColumn(columns, person, callbacks, autoEditLocation);
+		renderPersonColumn(columns, person, titles, callbacks, autoEditLocation);
 	}
 
 	if (data.people.length > 0) {
 		container.createEl("h3", { cls: "budget-dashboard__group-title", text: t().investments });
 		const investColumns = container.createDiv({ cls: "budget-dashboard__columns" });
 		for (const person of data.people) {
-			renderInvestmentColumn(investColumns, person, callbacks, autoEditLocation);
+			renderInvestmentColumn(investColumns, person, titles, callbacks, autoEditLocation);
 		}
 	}
 
@@ -144,6 +158,7 @@ function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
 function renderPersonColumn(
 	parent: HTMLElement,
 	person: Person,
+	titles: SectionTitles,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
@@ -153,7 +168,7 @@ function renderPersonColumn(
 	}
 
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
-	header.createSpan({ text: person.name });
+	createEditableLabel(header, person.name, (name) => callbacks.onPersonNameChange(person.id, name), false);
 
 	const actions = header.createDiv({ cls: "budget-dashboard__person-header-actions" });
 
@@ -166,7 +181,7 @@ function renderPersonColumn(
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
 	(["income", "expenses", "versementCommun", "savings"] as ItemSection[]).forEach((section) => {
-		renderSection(column, person, section, callbacks, autoEditLocation);
+		renderSection(column, person, section, titles, callbacks, autoEditLocation);
 	});
 
 	renderSynthesis(column, person);
@@ -175,6 +190,7 @@ function renderPersonColumn(
 function renderInvestmentColumn(
 	parent: HTMLElement,
 	person: Person,
+	titles: SectionTitles,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
@@ -186,10 +202,10 @@ function renderInvestmentColumn(
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
 	header.createSpan({ text: person.name });
 
-	renderSection(column, person, "investments", callbacks, autoEditLocation);
+	renderSection(column, person, "investments", titles, callbacks, autoEditLocation);
 	renderInvestmentChart(column, person);
 	if (person.ceilings.length > 0) {
-		renderSection(column, person, "ceilings", callbacks, autoEditLocation);
+		renderSection(column, person, "ceilings", titles, callbacks, autoEditLocation);
 	}
 }
 
@@ -197,11 +213,15 @@ function renderSection(
 	column: HTMLElement,
 	person: Person,
 	section: ItemSection,
+	titles: SectionTitles,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
 	const sectionEl = column.createDiv({ cls: `budget-dashboard__section budget-dashboard__section--${section}` });
-	sectionEl.createEl("h4", { text: t().sections[section] });
+	// Titre renommable par clic, comme un libellé de ligne ; vidé, il revient au titre traduit.
+	const heading = sectionEl.createEl("h4");
+	const title = titles[section] ?? t().sections[section];
+	createEditableLabel(heading, title, (next) => callbacks.onSectionTitleChange(section, next), false);
 
 	const items = person[section] as LineItem[];
 	items.forEach((item, index) => {
@@ -503,7 +523,7 @@ function renderCommonColumn(
 	blocks.forEach((block, blockIndex) => {
 		const blockEl = column.createDiv({ cls: "budget-dashboard__block" });
 		const header = blockEl.createDiv({ cls: "budget-dashboard__block-header" });
-		header.createSpan({ text: block.title });
+		createEditableLabel(header, block.title, (title) => callbacks.onCommonBlockTitleChange(blockIndex, title), false);
 		const removeBlockButton = header.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
 		preventFocusLoss(removeBlockButton);
 		removeBlockButton.addEventListener("click", () => callbacks.onRemoveCommonBlock(blockIndex));

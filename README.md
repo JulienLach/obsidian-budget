@@ -19,6 +19,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Household total** card showing the combined income of everyone.
 - **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
 - **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons.
+- **Renamable titles**: click a person's name or an *Other costs* block title to rename it. Click a section title (for example *Joint account transfer*) to rename it for everyone, and clear it to get the default title back.
 - **Drag-and-drop reordering** of line items within the same list.
 - **Per-person color** picked from the column header, used as the column's accent band.
 - **Ribbon icon** (dollar sign) that opens your budget note: the plugin remembers the last note where a dashboard was displayed, and follows it if you rename or move it. It never scans the vault.
@@ -80,7 +81,8 @@ The `budget` block contains a JSON object:
       "title": "Annual costs",
       "items": [{ "label": "Car inspection", "amount": 80 }]
     }
-  ]
+  ],
+  "sectionTitles": { "versementCommun": "Joint savings" }
 }
 ```
 
@@ -88,6 +90,7 @@ The `budget` block contains a JSON object:
 - `investments[].amount` is the amount invested so far in euros (a balance, not a monthly figure).
 - `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal limit), not a euro value.
 - `expenses[].cc` is optional and marks a shared charge.
+- `sectionTitles` is optional and holds the section titles renamed from the dashboard, shared by everyone. Its keys are the section names (`income`, `expenses`, `versementCommun`, `savings`, `investments`, `ceilings`); a missing key keeps the default title, in Obsidian's language.
 - `id` must be unique per person. Missing sections default to empty lists, and unknown fields are preserved when the dashboard rewrites the block.
 
 The synthesis is always computed from the data and never stored:
