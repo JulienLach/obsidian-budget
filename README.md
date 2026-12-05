@@ -6,7 +6,7 @@ An Obsidian plugin that renders a fixed monthly budget for one or more people as
 
 There is no separate database and no hidden file: the whole budget lives in a `budget` code block as JSON. You can edit it by hand or through the dashboard, which writes every change back to the block.
 
-The interface follows Obsidian's language: French when Obsidian is set to French, English otherwise. Amounts are shown in euros, formatted for that language. The screenshots in this README come from a demo vault with fictional data.
+The interface follows Obsidian's language: French when Obsidian is set to French, English otherwise. Amounts are shown in euros, formatted for that language.
 
 ## Features
 
