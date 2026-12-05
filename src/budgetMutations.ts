@@ -1,4 +1,4 @@
-import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person } from "./types";
+import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person } from "./types";
 
 function replaceAt<T>(items: T[], index: number, updater: (item: T) => T): T[] {
 	return items.map((item, i) => (i === index ? updater(item) : item));
@@ -33,7 +33,7 @@ function withPersonItems(person: Person, section: ItemSection, transform: (items
 		case "versementCommun":
 			return { ...person, versementCommun: transform(person.versementCommun) };
 		case "expenses":
-			return { ...person, expenses: transform(person.expenses) as ExpenseItem[] };
+			return { ...person, expenses: transform(person.expenses) };
 		case "investments":
 			return { ...person, investments: transform(person.investments) };
 		case "ceilings":
