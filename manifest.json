@@ -1,7 +1,7 @@
 {
   "id": "budget",
   "name": "Budget",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.8.7",
   "description": "Display a fixed monthly budget for one or more people as an editable dashboard inside a note.",
   "author": "Julien",

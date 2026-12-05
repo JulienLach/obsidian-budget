@@ -21,7 +21,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons.
 - **Drag-and-drop reordering** of line items within the same list.
 - **Per-person color** picked from the column header, used as the column's accent band.
-- **Ribbon icon** (dollar sign) that opens the first note in the vault containing a `budget` block.
+- **Ribbon icon** (dollar sign) that opens your budget note: the plugin remembers the last note where a dashboard was displayed, and follows it if you rename or move it. It never scans the vault.
 - **Wider notes**: a note containing a dashboard ignores the readable line length setting so the columns have room. Other notes are not affected.
 - Styling follows the active Obsidian theme (light, dark and community themes).
 
@@ -35,30 +35,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 
 ## Installation
 
-### From the community plugins catalog
-
-Once the plugin is listed in the Obsidian community catalog, open *Settings → Community plugins → Browse*, search for "Budget", then install and enable it.
-
-### From a GitHub release
-
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/JulienLach/obsidian-budget/releases/latest).
-2. Create the folder `<your-vault>/.obsidian/plugins/budget/` and put the three files in it. `.obsidian` is a hidden folder at the root of the vault, and `budget` is the plugin `id` from `manifest.json`.
-3. In Obsidian, open *Settings → Community plugins*. Turn off *Restricted mode* if it is on, click the reload icon next to *Installed plugins*, then enable **Budget**.
-
-To update, replace the three files with the ones from the new release, then disable and re-enable the plugin.
-
-### From source
-
-You need [Node.js](https://nodejs.org/) 20 or later and Git:
-
-```bash
-git clone https://github.com/JulienLach/obsidian-budget.git
-cd obsidian-budget
-npm install
-npm run build
-```
-
-The build creates `main.js` at the root of the repository. Copy it with `manifest.json` and `styles.css` into the plugin folder, as in step 2 above.
+Open *Settings → Community plugins → Browse* in Obsidian, search for "Budget", then install and enable it.
 
 ## Usage
 
@@ -120,7 +97,11 @@ The synthesis is always computed from the data and never stored:
 
 ## Development
 
+You need [Node.js](https://nodejs.org/) 20 or later and Git:
+
 ```bash
+git clone https://github.com/JulienLach/obsidian-budget.git
+cd obsidian-budget
 npm install
 npm run dev        # build in watch mode (esbuild)
 npm run build      # production build to main.js
@@ -128,6 +109,8 @@ npm run typecheck  # TypeScript type check
 npm run lint       # official Obsidian ESLint rules (eslint-plugin-obsidianmd)
 npm test           # unit tests (Vitest)
 ```
+
+To try a build in a vault, copy `main.js`, `manifest.json` and `styles.css` into `<your-vault>/.obsidian/plugins/budget/`, then reload the plugin.
 
 Development happens on the `develop` branch, where GitHub Actions runs these checks on every push and pull request. To publish a release, set the new `version` in `manifest.json` (and in `versions.json` if `minAppVersion` changes), update `CHANGELOG.md`, merge `develop` into `main`, then push a tag on `main` with exactly that version, without a `v` prefix (for example `1.0.2`). The release workflow builds the plugin and attaches `main.js`, `manifest.json` and `styles.css` to the GitHub release.
 

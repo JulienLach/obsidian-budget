@@ -17,6 +17,7 @@ import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudge
 import { renderDashboard } from "./dashboardRenderer";
 import { labelled, t } from "./i18n";
 import { BudgetData, ItemLocation, LineItem, Person } from "./types";
+import { WideNoteChild } from "./wideNote";
 
 let personCounter = 0;
 
@@ -70,6 +71,7 @@ export function renderBudgetBlock(
 		renderParseError(el, error as BudgetParseError, source);
 		return;
 	}
+	ctx.addChild(new WideNoteChild(el));
 
 	let pending: Promise<void> = Promise.resolve();
 	let pendingAutoEdit: ItemLocation | null = pendingAutoEditByPath.get(ctx.sourcePath) ?? null;
