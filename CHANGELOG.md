@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-05
+
+### Fixed
+
+- The dashboard is full width again with the Minimal theme, which caps each block of a note with its own `--line-width` and `--max-width` variables
+
 ### Removed
 
 - README: removed the Development section, which is of no use to plugin users
