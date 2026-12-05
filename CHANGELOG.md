@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Added this changelog
+
+### Changed
+
+- Development now happens on the `develop` branch: CI runs on pushes and pull requests to `develop`, and `develop` is merged into `main` before each release
+
+## [1.0.1] - 2026-12-05
+
+### Added
+
+- README: install from a GitHub release (three files, no build needed), and documentation of the CI and release workflow
+
+### Changed
+
+- `authorUrl` in the manifest now points to the author's website
+- README: savings ceilings are illustrated with a French and a UK example (Livret A, ISA)
+
+### Fixed
+
+- The dashboard now uses the full note width in Live Preview too: the stylesheet still targeted the old `budget-dashboard` block class, and the readable line width also capped the editor
+
+## [1.0.0] - 2026-12-05
+
+### Added
+
+- Budget dashboard rendered from a `budget` JSON code block, edited inline: click a label or an amount to change it, the block is rewritten in the note
+- One column per person: income, expenses, joint account transfer and savings, each with its total
+- Per-person synthesis: money left to live on, savings rate, and a bar splitting income between expenses, savings and what is left
+- `CC` toggle to mark an expense as a shared household charge
+- Investments section with a doughnut chart per person
+- Savings ceilings: fill rate (0-100) of savings accounts capped by law, with a progress bar and the average
+- Other costs: free-form blocks for anything outside the per-person budget
+- Household total income card
+- Expense breakdown doughnut per person, with every expense line listed in the legend
+- Drag-and-drop reordering of lines within a list, and a color picker per person
+- "Insert dashboard" command, and a ribbon icon that opens the first note containing a budget block
+- Interface in French or English, following Obsidian's language
+- CI (type check, official Obsidian ESLint rules, tests, build) and a release workflow triggered by a version tag
