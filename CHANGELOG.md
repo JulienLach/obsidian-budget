@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-05
+
 ### Added
 
 - Added this changelog
+- Release files now come with GitHub artifact attestations, which prove they were built from this repository by the release workflow
 
 ### Changed
 
+- The ribbon icon opens the remembered budget note (the last one where a dashboard was displayed, followed on rename) instead of reading every note of the vault
+- The wider note layout is now applied with a class set by the plugin, instead of CSS `:has()` selectors and `!important`
+- README: installation from the community plugins catalog only, the source build moved to the Development section
 - Development now happens on the `develop` branch: CI runs on pushes and pull requests to `develop`, and `develop` is merged into `main` before each release
 
 ## [1.0.1] - 2026-12-05
