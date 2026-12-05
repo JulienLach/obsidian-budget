@@ -7,10 +7,12 @@ import {
 	removeCommonBlock,
 	removeItem,
 	removePerson,
+	updateCommonBlockTitle,
 	updateItemAmount,
 	updateItemCC,
 	updateItemLabel,
 	updatePersonColor,
+	updatePersonName,
 	updateSectionTitle,
 } from "../src/budgetMutations";
 import { BudgetData } from "../src/types";
@@ -368,5 +370,39 @@ describe("updateSectionTitle", () => {
 		const next = updateSectionTitle(data, "income", "", "Revenus");
 
 		expect(next).not.toHaveProperty("sectionTitles");
+	});
+});
+
+describe("updatePersonName", () => {
+	it("renomme une personne sans muter l'original", () => {
+		const data = baseData();
+		const next = updatePersonName(data, "alice", "  Alice Martin ");
+
+		expect(next.people[0].name).toBe("Alice Martin");
+		expect(next.people[0].id).toBe("alice");
+		expect(data.people[0].name).toBe("Alice");
+	});
+
+	it("garde le nom actuel quand le nouveau est vide", () => {
+		const data = baseData();
+
+		expect(updatePersonName(data, "alice", "   ")).toBe(data);
+	});
+});
+
+describe("updateCommonBlockTitle", () => {
+	it("renomme un bloc commun sans toucher à ses lignes", () => {
+		const data = baseData();
+		const next = updateCommonBlockTitle(data, 0, " Frais de voiture ");
+
+		expect(next.commonBlocks[0].title).toBe("Frais de voiture");
+		expect(next.commonBlocks[0].items).toEqual(data.commonBlocks[0].items);
+		expect(data.commonBlocks[0].title).toBe("Frais annuels");
+	});
+
+	it("garde le titre actuel quand le nouveau est vide", () => {
+		const data = baseData();
+
+		expect(updateCommonBlockTitle(data, 0, "")).toBe(data);
 	});
 });

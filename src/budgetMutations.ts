@@ -146,6 +146,22 @@ export function updatePersonColor(data: BudgetData, personId: string, color: str
 	return withPerson(data, personId, (person) => ({ ...person, color }));
 }
 
+/** Un nom vide est ignoré : une colonne sans nom ne serait plus identifiable. */
+export function updatePersonName(data: BudgetData, personId: string, name: string): BudgetData {
+	const trimmed = name.trim();
+	return trimmed.length > 0 ? withPerson(data, personId, (person) => ({ ...person, name: trimmed })) : data;
+}
+
+/** Un titre vide est ignoré : un bloc sans titre ne serait plus identifiable. */
+export function updateCommonBlockTitle(data: BudgetData, blockIndex: number, title: string): BudgetData {
+	const trimmed = title.trim();
+	if (trimmed.length === 0) return data;
+	return {
+		...data,
+		commonBlocks: data.commonBlocks.map((block, index) => (index === blockIndex ? { ...block, title: trimmed } : block)),
+	};
+}
+
 export function addPerson(data: BudgetData, person: Person): BudgetData {
 	return { ...data, people: [...data.people, person] };
 }

@@ -26,6 +26,8 @@ export interface DashboardCallbacks {
 	onAddPerson: () => void;
 	onRemovePerson: (personId: string) => void;
 	onColorChange: (personId: string, color: string) => void;
+	onPersonNameChange: (personId: string, name: string) => void;
+	onCommonBlockTitleChange: (blockIndex: number, title: string) => void;
 	onCCChange: (location: ItemLocation, cc: boolean) => void;
 	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
@@ -166,7 +168,7 @@ function renderPersonColumn(
 	}
 
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
-	header.createSpan({ text: person.name });
+	createEditableLabel(header, person.name, (name) => callbacks.onPersonNameChange(person.id, name), false);
 
 	const actions = header.createDiv({ cls: "budget-dashboard__person-header-actions" });
 
@@ -521,7 +523,7 @@ function renderCommonColumn(
 	blocks.forEach((block, blockIndex) => {
 		const blockEl = column.createDiv({ cls: "budget-dashboard__block" });
 		const header = blockEl.createDiv({ cls: "budget-dashboard__block-header" });
-		header.createSpan({ text: block.title });
+		createEditableLabel(header, block.title, (title) => callbacks.onCommonBlockTitleChange(blockIndex, title), false);
 		const removeBlockButton = header.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
 		preventFocusLoss(removeBlockButton);
 		removeBlockButton.addEventListener("click", () => callbacks.onRemoveCommonBlock(blockIndex));

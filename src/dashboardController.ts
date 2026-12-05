@@ -8,10 +8,12 @@ import {
 	removeCommonBlock,
 	removeItem,
 	removePerson,
+	updateCommonBlockTitle,
 	updateItemAmount,
 	updateItemCC,
 	updateItemLabel,
 	updatePersonColor,
+	updatePersonName,
 	updateSectionTitle,
 } from "./budgetMutations";
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
@@ -131,6 +133,9 @@ export function renderBudgetBlock(
 				onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
 				onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
 				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
+				onPersonNameChange: (personId: string, name: string) => rerender(updatePersonName(data, personId, name)),
+				onCommonBlockTitleChange: (blockIndex: number, title: string) =>
+					rerender(updateCommonBlockTitle(data, blockIndex, title)),
 				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: t().newBlock, items: [] })),

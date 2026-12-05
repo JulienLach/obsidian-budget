@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Section titles can be renamed by clicking them: the new title is shared by everyone and stored in an optional `sectionTitles` field of the block. Clearing a title restores the default one, which follows Obsidian's language
+- People's names and *Other costs* block titles can be renamed by clicking them, instead of only in the JSON
 
 ## [1.0.3] - 2026-12-05
 
