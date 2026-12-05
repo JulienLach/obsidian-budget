@@ -1,14 +1,14 @@
 name: CI
 
-# Typecheck, lint (règles officielles d'Obsidian), tests et build sur chaque push et PR sur main.
+# Typecheck, lint (règles officielles d'Obsidian), tests et build sur chaque push et PR sur develop.
 # Aussi appelée par cd.yml avant toute release (workflow_call) : rien n'est publié sans une CI verte.
 on:
     push:
         branches:
-            - main
+            - develop
     pull_request:
         branches:
-            - main
+            - develop
     workflow_call:
 
 # Lecture du code seulement : la CI n'a besoin d'aucun autre droit

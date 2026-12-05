@@ -129,7 +129,7 @@ npm run lint       # official Obsidian ESLint rules (eslint-plugin-obsidianmd)
 npm test           # unit tests (Vitest)
 ```
 
-GitHub Actions runs these checks on every push and pull request to `main`. To publish a release, set the new `version` in `manifest.json` (and in `versions.json` if `minAppVersion` changes), then push a tag with exactly that version, without a `v` prefix (for example `1.0.1`). The release workflow builds the plugin and attaches `main.js`, `manifest.json` and `styles.css` to the GitHub release.
+Development happens on the `develop` branch, where GitHub Actions runs these checks on every push and pull request. To publish a release, set the new `version` in `manifest.json` (and in `versions.json` if `minAppVersion` changes), update `CHANGELOG.md`, merge `develop` into `main`, then push a tag on `main` with exactly that version, without a `v` prefix (for example `1.0.2`). The release workflow builds the plugin and attaches `main.js`, `manifest.json` and `styles.css` to the GitHub release.
 
 ## License
 
