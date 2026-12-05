@@ -9,13 +9,19 @@
    affecter les autres notes. Obsidian plafonne le rendu des blocs de code à
    88% de large sur deux éléments différents selon le mode (vérifié via
    inspection du DOM réel) : .cm-embed-block en Live Preview, .el-pre en
-   mode Lecture. .cm-lang-budget-dashboard est la classe qu'Obsidian ajoute
+   mode Lecture. .cm-lang-budget est la classe qu'Obsidian ajoute
    spécifiquement pour notre langage de bloc, utilisée pour cibler seulement
    nos blocs en Live Preview ; en mode Lecture .el-pre n'a pas d'équivalent,
-   donc on le scope via :has(.budget-dashboard). */
-.cm-embed-block.cm-lang-budget-dashboard {
+   donc on le scope via :has(.budget-dashboard). En plus de ces plafonds, la
+   largeur de lecture (--file-line-width) borne .cm-sizer et .cm-content en
+   Live Preview, et .markdown-preview-sizer en mode Lecture. */
+.cm-embed-block.cm-lang-budget {
 	max-width: unset !important;
 	width: 100% !important;
+}
+
+.markdown-source-view.mod-cm6:has(.cm-embed-block.cm-lang-budget) {
+	--file-line-width: 100% !important;
 }
 
 .el-pre:has(.budget-dashboard) {
