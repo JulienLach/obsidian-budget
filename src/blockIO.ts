@@ -1,3 +1,4 @@
+import { labelled, t } from "./i18n";
 import { BudgetData, CommonBlock, ExpenseItem, LineItem, Person } from "./types";
 
 export const BUDGET_BLOCK_LANGUAGE = "budget";
@@ -18,9 +19,7 @@ export class BudgetParseError extends Error {
 
 export class StaleBlockError extends Error {
 	constructor() {
-		super(
-			"Le bloc a changé de position dans la note depuis le dernier rendu ; écriture annulée pour éviter de corrompre la note."
-		);
+		super(t().staleBlock);
 		this.name = "StaleBlockError";
 	}
 }
@@ -100,11 +99,11 @@ export function parseBudgetBlock(raw: string): BudgetData {
 	try {
 		parsed = JSON.parse(raw);
 	} catch (error) {
-		throw new BudgetParseError(`JSON invalide : ${(error as Error).message}`);
+		throw new BudgetParseError(labelled(t().invalidJson, (error as Error).message));
 	}
 
 	if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-		throw new BudgetParseError("Le bloc doit contenir un objet JSON avec les clés people/commonBlocks.");
+		throw new BudgetParseError(t().notAnObject);
 	}
 
 	const root = asObject(parsed);

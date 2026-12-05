@@ -15,6 +15,7 @@ import {
 } from "./budgetMutations";
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
 import { renderDashboard } from "./dashboardRenderer";
+import { labelled, t } from "./i18n";
 import { BudgetData, ItemLocation, LineItem, Person } from "./types";
 
 let personCounter = 0;
@@ -30,7 +31,7 @@ function createEmptyPerson(): Person {
 	personCounter += 1;
 	return {
 		id: `personne-${Date.now()}-${personCounter}`,
-		name: "Nouvelle personne",
+		name: t().newPerson,
 		color: "#4f8ef7",
 		income: [],
 		expenses: [],
@@ -42,7 +43,7 @@ function createEmptyPerson(): Person {
 }
 
 function createEmptyLineItem(): LineItem {
-	return { label: "Nouveau poste", amount: 0 };
+	return { label: t().newItem, amount: 0 };
 }
 
 function locationOfNewItem(data: BudgetData, target: AddItemTarget): ItemLocation {
@@ -78,15 +79,13 @@ export function renderBudgetBlock(
 		pending = pending.catch(() => {}).then(async () => {
 			const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
 			if (!(file instanceof TFile)) {
-				new Notice("Budget : impossible de retrouver la note pour enregistrer les modifications.");
+				new Notice(t().noteNotFound);
 				return;
 			}
 
 			const section = ctx.getSectionInfo(el);
 			if (!section) {
-				new Notice(
-					"Budget : impossible de localiser le bloc dans la note (note renommée, aperçu, ou bloc intégré ailleurs) ; modification non enregistrée."
-				);
+				new Notice(t().blockNotFound);
 				return;
 			}
 
@@ -95,7 +94,7 @@ export function renderBudgetBlock(
 					replaceBlockContent(content, section.lineStart, section.lineEnd, serializeBudgetData(next))
 				);
 			} catch (error) {
-				new Notice(`Budget : échec de l'enregistrement - ${(error as Error).message}`);
+				new Notice(`${t().saveFailed} - ${(error as Error).message}`);
 			}
 		});
 		return pending;
@@ -129,7 +128,7 @@ export function renderBudgetBlock(
 				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
 				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
-				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: "Nouveau bloc", items: [] })),
+				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: t().newBlock, items: [] })),
 				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
 			},
 			autoEditLocation
@@ -142,6 +141,6 @@ export function renderBudgetBlock(
 function renderParseError(el: HTMLElement, error: BudgetParseError, source: string): void {
 	el.empty();
 	el.addClass("budget-dashboard-error");
-	el.createDiv({ text: `Impossible d'afficher le dashboard : ${error.message}` });
+	el.createDiv({ text: labelled(t().cannotRender, error.message) });
 	el.createEl("pre", { text: source });
 }

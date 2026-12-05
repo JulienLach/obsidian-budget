@@ -1,36 +1,44 @@
-import { Notice, Plugin } from "obsidian";
+import { Notice, Plugin, getLanguage } from "obsidian";
 import { BUDGET_BLOCK_LANGUAGE, containsBudgetBlock } from "./blockIO";
 import { renderBudgetBlock } from "./dashboardController";
+import { setLanguage, t } from "./i18n";
 
-const TEMPLATE = `{
-  "people": [
-    {
-      "id": "personne-1",
-      "name": "Alice",
-      "color": "#4f8ef7",
-      "income": [{ "label": "Salaire", "amount": 2000 }],
-      "expenses": [{ "label": "Loyer", "amount": 600, "cc": true }],
-      "savings": [{ "label": "Épargne mensuelle", "amount": 300 }]
-    }
-  ],
-  "commonBlocks": []
-}`;
+// Bloc de départ inséré par la commande, avec des libellés dans la langue d'Obsidian.
+function templateBlock(): string {
+	const labels = t().template;
+	const example = {
+		people: [
+			{
+				id: "person-1",
+				name: labels.personName,
+				color: "#4f8ef7",
+				income: [{ label: labels.salary, amount: 2000 }],
+				expenses: [{ label: labels.rent, amount: 600, cc: true }],
+				savings: [{ label: labels.monthlySavings, amount: 300 }],
+			},
+		],
+		commonBlocks: [],
+	};
+	return JSON.stringify(example, null, 2);
+}
 
 export default class BudgetPlugin extends Plugin {
 	async onload(): Promise<void> {
+		setLanguage(getLanguage());
+
 		this.registerMarkdownCodeBlockProcessor(BUDGET_BLOCK_LANGUAGE, (source, el, ctx) =>
 			renderBudgetBlock(this.app, source, el, ctx)
 		);
 
 		this.addCommand({
-			id: "insert-budget",
-			name: "Insérer un dashboard budget",
+			id: "insert-dashboard",
+			name: t().insertDashboard,
 			editorCallback: (editor) => {
-				editor.replaceSelection(`\`\`\`${BUDGET_BLOCK_LANGUAGE}\n${TEMPLATE}\n\`\`\`\n`);
+				editor.replaceSelection(`\`\`\`${BUDGET_BLOCK_LANGUAGE}\n${templateBlock()}\n\`\`\`\n`);
 			},
 		});
 
-		this.addRibbonIcon("dollar-sign", "Ouvrir le budget", () => this.openBudgetNote());
+		this.addRibbonIcon("dollar-sign", t().openBudget, () => this.openBudgetNote());
 	}
 
 	private async openBudgetNote(): Promise<void> {
@@ -40,7 +48,7 @@ export default class BudgetPlugin extends Plugin {
 				return;
 			}
 		}
-		new Notice("Aucune note ne contient de bloc budget.");
+		new Notice(t().noBudgetNote);
 	}
 
 	onunload(): void {}

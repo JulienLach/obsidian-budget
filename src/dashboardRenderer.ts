@@ -1,5 +1,6 @@
 import { AddItemTarget } from "./budgetMutations";
 import { computeHouseholdIncome, computeSynthesis, sumLineItems } from "./budgetMath";
+import { labelled, t } from "./i18n";
 import { BudgetData, CommonBlock, ExpenseItem, ItemLocation, ItemSection, LineItem, Person, PersonSynthesis } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
@@ -19,15 +20,6 @@ export interface DashboardCallbacks {
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
 }
-
-const SECTION_LABELS: Record<ItemSection, string> = {
-	income: "Revenus",
-	expenses: "Dépenses",
-	versementCommun: "Versement compte commun",
-	savings: "Épargne",
-	investments: "Investissements",
-	ceilings: "Plafonds d'épargne",
-};
 
 /** Sections whose `amount` field actually holds a 0-100 fill rate, not a euro value. */
 const PERCENT_SECTIONS: ItemSection[] = ["ceilings"];
@@ -88,10 +80,10 @@ export function renderDashboard(
 	container.addClass("budget-dashboard");
 
 	const budgetHeader = container.createDiv({ cls: "budget-dashboard__group-header" });
-	budgetHeader.createEl("h3", { cls: "budget-dashboard__group-title", text: "Budget mensuel" });
+	budgetHeader.createEl("h3", { cls: "budget-dashboard__group-title", text: t().monthlyBudget });
 	const addPersonButton = budgetHeader.createEl("button", {
 		cls: "budget-dashboard__add-person",
-		text: "+ Ajouter une personne",
+		text: t().addPerson,
 	});
 	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
@@ -103,14 +95,14 @@ export function renderDashboard(
 	}
 
 	if (data.people.length > 0) {
-		container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Investissements" });
+		container.createEl("h3", { cls: "budget-dashboard__group-title", text: t().investments });
 		const investColumns = container.createDiv({ cls: "budget-dashboard__columns" });
 		for (const person of data.people) {
 			renderInvestmentColumn(investColumns, person, callbacks, autoEditLocation);
 		}
 	}
 
-	container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Frais annexes" });
+	container.createEl("h3", { cls: "budget-dashboard__group-title", text: t().otherCosts });
 	const bottomRow = container.createDiv({ cls: "budget-dashboard__columns" });
 	renderCommonColumn(bottomRow, data.commonBlocks, callbacks, autoEditLocation);
 	if (data.people.length > 0) {
@@ -118,7 +110,7 @@ export function renderDashboard(
 	}
 
 	if (data.people.length > 0) {
-		container.createEl("h3", { cls: "budget-dashboard__group-title", text: "Répartition des dépenses" });
+		container.createEl("h3", { cls: "budget-dashboard__group-title", text: t().expenseBreakdown });
 		const expenseColumns = container.createDiv({ cls: "budget-dashboard__columns" });
 		for (const person of data.people) {
 			renderExpenseBreakdownColumn(expenseColumns, person);
@@ -141,11 +133,11 @@ function renderExpenseBreakdownColumn(parent: HTMLElement, person: Person): void
 function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
 	const income = computeHouseholdIncome(data);
 	const card = parent.createDiv({ cls: "budget-dashboard__household" });
-	card.createEl("h3", { text: "Total foyer" });
+	card.createEl("h3", { text: t().householdTotal });
 
 	card.createDiv({
 		cls: "budget-dashboard__total",
-		text: `Revenus : ${formatAmount(income)}`,
+		text: labelled(t().income, formatAmount(income)),
 	});
 }
 
@@ -209,7 +201,7 @@ function renderSection(
 	autoEditLocation: ItemLocation | null
 ): void {
 	const sectionEl = column.createDiv({ cls: `budget-dashboard__section budget-dashboard__section--${section}` });
-	sectionEl.createEl("h4", { text: SECTION_LABELS[section] });
+	sectionEl.createEl("h4", { text: t().sections[section] });
 
 	const items = person[section] as LineItem[];
 	items.forEach((item, index) => {
@@ -225,14 +217,14 @@ function renderSection(
 	// ne l'affiche pas. Un total en euros sur une liste vide reste correct.
 	if (!(isPercent && items.length === 0)) {
 		const aggregate = isPercent ? total / items.length : total;
-		const aggregateLabel = isPercent ? "Moyenne" : "Total";
+		const aggregateLabel = isPercent ? t().average : t().total;
 		footer.createDiv({
 			cls: "budget-dashboard__total",
-			text: `${aggregateLabel} : ${formatSectionValue(section, aggregate)}`,
+			text: labelled(aggregateLabel, formatSectionValue(section, aggregate)),
 		});
 	}
 
-	const addButton = footer.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
+	const addButton = footer.createEl("button", { cls: "budget-dashboard__add-item", text: t().add });
 	preventFocusLoss(addButton);
 	addButton.addEventListener("click", () => callbacks.onAddItem({ kind: "personItem", section, personId: person.id }));
 }
@@ -299,7 +291,7 @@ function renderInvestmentChart(column: HTMLElement, person: Person): void {
 	if (items.length === 0 || total <= 0) {
 		box.createDiv({
 			cls: "budget-dashboard__invest-empty",
-			text: "Aucun investissement renseigné pour l'instant.",
+			text: t().noInvestments,
 		});
 		return;
 	}
@@ -341,7 +333,7 @@ function renderExpenseChart(column: HTMLElement, person: Person): void {
 	if (items.length === 0 || total <= 0) {
 		box.createDiv({
 			cls: "budget-dashboard__invest-empty",
-			text: "Aucune dépense renseignée pour l'instant.",
+			text: t().noExpenses,
 		});
 		return;
 	}
@@ -361,7 +353,7 @@ function renderExpenseChart(column: HTMLElement, person: Person): void {
 		color: EXPENSE_PALETTE[index % EXPENSE_PALETTE.length],
 	}));
 	if (restSum > 0) {
-		donutSegments.push({ label: `Autres (${rest.length})`, amount: restSum, color: EXPENSE_OTHER_COLOR });
+		donutSegments.push({ label: `${t().others} (${rest.length})`, amount: restSum, color: EXPENSE_OTHER_COLOR });
 	}
 
 	// Chaque ligne individuellement, même celles regroupées dans la part
@@ -437,7 +429,7 @@ function renderItemRow(
 	if (isExpense) {
 		const ccToggle = row.createEl("label", {
 			cls: "budget-dashboard__cc-toggle" + (isCC ? " is-active" : ""),
-			title: "Charge commune",
+			title: t().sharedCharge,
 		});
 		const ccCheckbox = ccToggle.createEl("input", { type: "checkbox" });
 		ccCheckbox.checked = isCC;
@@ -461,21 +453,20 @@ function renderItemRow(
 
 interface AllocationSegment {
 	key: "expenses" | "savings" | "resteAVivre";
-	label: string;
 	cls: string;
 }
 
 const ALLOCATION_SEGMENTS: AllocationSegment[] = [
-	{ key: "expenses", label: "Dépenses", cls: "is-expenses" },
-	{ key: "savings", label: "Épargne", cls: "is-savings" },
-	{ key: "resteAVivre", label: "Reste à vivre", cls: "is-reste" },
+	{ key: "expenses", cls: "is-expenses" },
+	{ key: "savings", cls: "is-savings" },
+	{ key: "resteAVivre", cls: "is-reste" },
 ];
 
 function renderSynthesis(column: HTMLElement, person: Person): void {
 	const synthesis = computeSynthesis(person);
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
-	box.createDiv({ text: `Reste à vivre : ${formatAmount(synthesis.resteAVivre)}` });
-	box.createDiv({ text: `Taux d'épargne : ${formatPercent(synthesis.tauxEpargne)}` });
+	box.createDiv({ text: labelled(t().leftToLiveOn, formatAmount(synthesis.resteAVivre)) });
+	box.createDiv({ text: labelled(t().savingsRate, formatPercent(synthesis.tauxEpargne)) });
 
 	renderAllocationBar(box, synthesis);
 }
@@ -485,14 +476,15 @@ function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis): void
 	const bar = box.createDiv({ cls: "budget-dashboard__allocation-bar" });
 	const legend = box.createDiv({ cls: "budget-dashboard__allocation-legend" });
 
-	ALLOCATION_SEGMENTS.forEach(({ key, label, cls }) => {
+	ALLOCATION_SEGMENTS.forEach(({ key, cls }) => {
+		const label = t().allocation[key];
 		const rawValue = synthesis[key];
 		const widthValue = Math.max(0, rawValue);
 		const pct = income > 0 ? (widthValue / income) * 100 : 0;
 
 		const segment = bar.createDiv({ cls: `budget-dashboard__allocation-segment ${cls}` });
 		segment.style.width = `${pct}%`;
-		segment.setAttribute("aria-label", `${label} : ${formatAmount(rawValue)}`);
+		segment.setAttribute("aria-label", labelled(label, formatAmount(rawValue)));
 
 		const legendItem = legend.createDiv({ cls: "budget-dashboard__allocation-legend-item" });
 		legendItem.createSpan({ cls: `budget-dashboard__allocation-dot ${cls}` });
@@ -521,12 +513,12 @@ function renderCommonColumn(
 			renderItemRow(blockEl, item, location, callbacks, locationsEqual(location, autoEditLocation));
 		});
 
-		const addItemButton = blockEl.createEl("button", { cls: "budget-dashboard__add-item", text: "+ Ajouter" });
+		const addItemButton = blockEl.createEl("button", { cls: "budget-dashboard__add-item", text: t().add });
 		preventFocusLoss(addItemButton);
 		addItemButton.addEventListener("click", () => callbacks.onAddItem({ kind: "commonItem", blockIndex }));
 	});
 
-	const addBlockButton = column.createEl("button", { cls: "budget-dashboard__add-block", text: "+ Ajouter un bloc" });
+	const addBlockButton = column.createEl("button", { cls: "budget-dashboard__add-block", text: t().addBlock });
 	preventFocusLoss(addBlockButton);
 	addBlockButton.addEventListener("click", () => callbacks.onAddCommonBlock());
 }
@@ -583,9 +575,9 @@ function createEditableAmount(
 }
 
 function formatAmount(value: number): string {
-	return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+	return value.toLocaleString(t().numberLocale, { style: "currency", currency: "EUR" });
 }
 
 function formatPercent(value: number): string {
-	return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+	return (value / 100).toLocaleString(t().numberLocale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
