@@ -5,36 +5,14 @@
 	padding: 0 1rem;
 }
 
-/* Élargit la note uniquement quand elle contient un dashboard budget, sans
-   affecter les autres notes. Obsidian plafonne le rendu des blocs de code à
-   88% de large sur deux éléments différents selon le mode (vérifié via
-   inspection du DOM réel) : .cm-embed-block en Live Preview, .el-pre en
-   mode Lecture. .cm-lang-budget est la classe qu'Obsidian ajoute
-   spécifiquement pour notre langage de bloc, utilisée pour cibler seulement
-   nos blocs en Live Preview ; en mode Lecture .el-pre n'a pas d'équivalent,
-   donc on le scope via :has(.budget-dashboard). En plus de ces plafonds, la
-   largeur de lecture (--file-line-width) borne .cm-sizer et .cm-content en
-   Live Preview, et .markdown-preview-sizer en mode Lecture. */
-.cm-embed-block.cm-lang-budget {
-	max-width: unset !important;
-	width: 100% !important;
-}
-
-.markdown-source-view.mod-cm6:has(.cm-embed-block.cm-lang-budget) {
-	--file-line-width: 100% !important;
-}
-
-.el-pre:has(.budget-dashboard) {
-	max-width: unset !important;
-	width: 100% !important;
-}
-
-.markdown-preview-view:has(.budget-dashboard) {
-	--file-line-width: 100% !important;
-}
-
-.markdown-preview-sizer:has(.budget-dashboard) {
-	max-width: unset !important;
+/* Élargit uniquement la note qui affiche un dashboard. Quand la longueur de ligne
+   lisible est activée, Obsidian borne le contenu de la note à --file-line-width
+   (.cm-sizer et .cm-content en Live Preview, .markdown-preview-sizer en mode
+   Lecture). WideNoteChild (src/wideNote.ts) pose .budget-wide-note sur la vue de
+   la note tant que le dashboard est affiché : redéfinir la variable sur cette vue
+   suffit, ses descendants en héritent. */
+.budget-wide-note {
+	--file-line-width: 100%;
 }
 
 .budget-dashboard__group-title {
@@ -175,16 +153,16 @@
 	display: inline-flex;
 }
 
+/* Case cochée en gris : Obsidian colore les cases cochées avec --checkbox-color,
+   redéfinie ici pour le bouton CC seulement. */
 .budget-dashboard__cc-toggle input {
+	--checkbox-color: #c4c4c4;
+	--checkbox-color-hover: #c4c4c4;
 	margin: 0;
 	cursor: pointer;
 	accent-color: #c4c4c4;
 }
 
-.budget-dashboard__cc-toggle input:checked {
-	background-color: #c4c4c4 !important;
-	border-color: #c4c4c4 !important;
-}
 
 .budget-dashboard__cc-toggle.is-active {
 	display: inline-flex;
