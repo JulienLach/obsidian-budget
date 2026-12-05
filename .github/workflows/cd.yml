@@ -19,6 +19,9 @@ jobs:
         timeout-minutes: 10
         permissions:
             contents: write # création de la release et envoi des fichiers
+            id-token: write # jeton OIDC pour signer l'attestation (Sigstore)
+            attestations: write # enregistrement de l'attestation sur le dépôt
+            artifact-metadata: write # enregistrement des fichiers attestés
 
         steps:
             - name: Checkout code
@@ -54,6 +57,16 @@ jobs:
 
             - name: Build
               run: npm run build
+
+            # Attestation de provenance : prouve que ces fichiers ont été construits par ce workflow, depuis ce dépôt.
+            # Vérifiable par tous avec : gh attestation verify main.js --repo JulienLach/obsidian-budget
+            - name: Attest release files
+              uses: actions/attest@v4
+              with:
+                  subject-path: |
+                      main.js
+                      manifest.json
+                      styles.css
 
             # CLI gh préinstallée sur le runner : aucune action tierce ne manipule le jeton
             - name: Create release
