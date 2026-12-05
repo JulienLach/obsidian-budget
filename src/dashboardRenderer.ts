@@ -535,9 +535,7 @@ function createEditableLabel(row: HTMLElement, value: string, onChange: (value: 
 	const span = row.createSpan({ cls: "budget-dashboard__label", text: value });
 
 	const openEditor = () => {
-		const input = document.createElement("input");
-		input.type = "text";
-		input.value = value;
+		const input = createEl("input", { type: "text", value });
 		span.replaceWith(input);
 		input.focus();
 		input.addEventListener("blur", () => onChange(input.value), { once: true });
@@ -562,14 +560,12 @@ function createEditableAmount(
 	const formatter = unit === "percent" ? formatPercent : formatAmount;
 	const span = row.createSpan({ cls: "budget-dashboard__amount", text: formatter(value) });
 	span.addEventListener("click", () => {
-		const input = document.createElement("input");
-		input.type = "number";
+		const input = createEl("input", { type: "number", value: String(value) });
 		input.step = unit === "percent" ? "1" : "0.01";
 		if (unit === "percent") {
 			input.min = "0";
 			input.max = "100";
 		}
-		input.value = String(value);
 		span.replaceWith(input);
 		input.focus();
 		input.addEventListener(
