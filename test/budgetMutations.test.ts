@@ -11,6 +11,7 @@ import {
 	updateItemCC,
 	updateItemLabel,
 	updatePersonColor,
+	updateSectionTitle,
 } from "../src/budgetMutations";
 import { BudgetData } from "../src/types";
 
@@ -322,5 +323,50 @@ describe("Edge cases: out-of-range and non-existent IDs", () => {
 
 		expect(next.commonBlocks[0].items).toEqual(data.commonBlocks[0].items);
 		expect(next.commonBlocks[0].items[0].label).toBe("CT");
+	});
+});
+
+describe("updateSectionTitle", () => {
+	const DEFAULT_TITLE = "Versement compte commun";
+
+	it("enregistre un titre personnalisé sans muter l'original", () => {
+		const data = baseData();
+		const next = updateSectionTitle(data, "versementCommun", "Virement épargne", DEFAULT_TITLE);
+
+		expect(next.sectionTitles).toEqual({ versementCommun: "Virement épargne" });
+		expect(data.sectionTitles).toBeUndefined();
+	});
+
+	it("retire les espaces autour du titre", () => {
+		const next = updateSectionTitle(baseData(), "income", "  Salaires  ", "Revenus");
+
+		expect(next.sectionTitles).toEqual({ income: "Salaires" });
+	});
+
+	it("garde les titres des autres sections", () => {
+		const data = { ...baseData(), sectionTitles: { income: "Salaires" } };
+		const next = updateSectionTitle(data, "savings", "Mise de côté", "Épargne");
+
+		expect(next.sectionTitles).toEqual({ income: "Salaires", savings: "Mise de côté" });
+	});
+
+	it("revient au titre par défaut quand le titre est vidé", () => {
+		const data = { ...baseData(), sectionTitles: { income: "Salaires", versementCommun: "Virement épargne" } };
+		const next = updateSectionTitle(data, "versementCommun", "   ", DEFAULT_TITLE);
+
+		expect(next.sectionTitles).toEqual({ income: "Salaires" });
+	});
+
+	it("ne stocke pas le titre par défaut, pour qu'il suive la langue d'Obsidian", () => {
+		const next = updateSectionTitle(baseData(), "versementCommun", DEFAULT_TITLE, DEFAULT_TITLE);
+
+		expect(next).not.toHaveProperty("sectionTitles");
+	});
+
+	it("retire sectionTitles du bloc quand plus aucun titre n'est personnalisé", () => {
+		const data = { ...baseData(), sectionTitles: { income: "Salaires" } };
+		const next = updateSectionTitle(data, "income", "", "Revenus");
+
+		expect(next).not.toHaveProperty("sectionTitles");
 	});
 });

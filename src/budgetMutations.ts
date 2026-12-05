@@ -1,4 +1,4 @@
-import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person } from "./types";
+import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person, SectionTitles } from "./types";
 
 function replaceAt<T>(items: T[], index: number, updater: (item: T) => T): T[] {
 	return items.map((item, i) => (i === index ? updater(item) : item));
@@ -81,6 +81,22 @@ export function updateItemLabel(data: BudgetData, location: ItemLocation, label:
 	return withCommonBlockItems(data, location.blockIndex, (items) =>
 		replaceAt(items, location.itemIndex, (item) => ({ ...item, label }))
 	);
+}
+
+/**
+ * Renomme une section pour toutes les personnes. Un titre vide ou égal au titre par défaut
+ * retire le titre personnalisé : le titre par défaut suit alors la langue d'Obsidian.
+ */
+export function updateSectionTitle(data: BudgetData, section: ItemSection, title: string, defaultTitle: string): BudgetData {
+	const { sectionTitles, ...rest } = data;
+	const titles: SectionTitles = { ...sectionTitles };
+	const trimmed = title.trim();
+	if (trimmed.length === 0 || trimmed === defaultTitle) {
+		delete titles[section];
+	} else {
+		titles[section] = trimmed;
+	}
+	return Object.keys(titles).length > 0 ? { ...rest, sectionTitles: titles } : rest;
 }
 
 export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boolean): BudgetData {

@@ -12,11 +12,12 @@ import {
 	updateItemCC,
 	updateItemLabel,
 	updatePersonColor,
+	updateSectionTitle,
 } from "./budgetMutations";
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
 import { renderDashboard } from "./dashboardRenderer";
 import { labelled, t } from "./i18n";
-import { BudgetData, ItemLocation, LineItem, Person } from "./types";
+import { BudgetData, ItemLocation, ItemSection, LineItem, Person } from "./types";
 import { WideNoteChild } from "./wideNote";
 
 let personCounter = 0;
@@ -117,6 +118,8 @@ export function renderBudgetBlock(
 			{
 				onAmountChange: (location: ItemLocation, amount: number) => rerender(updateItemAmount(data, location, amount)),
 				onLabelChange: (location: ItemLocation, label: string) => rerender(updateItemLabel(data, location, label)),
+				onSectionTitleChange: (section: ItemSection, title: string) =>
+					rerender(updateSectionTitle(data, section, title, t().sections[section])),
 				onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
 				onAddItem: (target: AddItemTarget) => {
 					const next = addItem(data, target, createEmptyLineItem());

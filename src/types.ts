@@ -29,6 +29,8 @@ export interface CommonBlock {
 export interface BudgetData {
 	people: Person[];
 	commonBlocks: CommonBlock[];
+	/** Titres de section renommés depuis le dashboard, communs à toutes les personnes. Une section absente garde son titre traduit. */
+	sectionTitles?: SectionTitles;
 }
 
 export interface PersonTotals {
@@ -44,7 +46,11 @@ export interface PersonSynthesis extends PersonTotals {
 	tauxResteRevenu: number;
 }
 
-export type ItemSection = "income" | "expenses" | "versementCommun" | "savings" | "investments" | "ceilings";
+export const ITEM_SECTIONS = ["income", "expenses", "versementCommun", "savings", "investments", "ceilings"] as const;
+
+export type ItemSection = (typeof ITEM_SECTIONS)[number];
+
+export type SectionTitles = Partial<Record<ItemSection, string>>;
 
 export type ItemLocation =
 	| { kind: "personItem"; section: ItemSection; personId: string; index: number }
