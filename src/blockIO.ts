@@ -3,13 +3,6 @@ import { BudgetData, CommonBlock, ExpenseItem, LineItem, Person } from "./types"
 
 export const BUDGET_BLOCK_LANGUAGE = "budget";
 
-// Ouverture de bloc seule sur sa ligne : exclut ```budget-old ou une mention inline.
-const BUDGET_BLOCK_OPENING = new RegExp("^```" + BUDGET_BLOCK_LANGUAGE + "\\s*$", "m");
-
-export function containsBudgetBlock(content: string): boolean {
-	return BUDGET_BLOCK_OPENING.test(content);
-}
-
 export class BudgetParseError extends Error {
 	constructor(message: string) {
 		super(message);
