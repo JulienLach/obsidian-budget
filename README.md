@@ -6,18 +6,18 @@ An Obsidian plugin that renders a fixed monthly budget for one or more people as
 
 There is no separate database and no hidden file: the whole budget lives in a `budget` code block as JSON. You can edit it by hand or through the dashboard, which writes every change back to the block.
 
-The plugin UI is currently in French (section labels, buttons, command name). Amounts are shown in euros with French number formatting. The screenshots in this README come from a demo vault with fictional data, rendered with the labels translated to English for presentation.
+The interface follows Obsidian's language: French when Obsidian is set to French, English otherwise. Amounts are shown in euros, formatted for that language. The screenshots in this README come from a demo vault with fictional data.
 
 ## Features
 
-- **One column per person** with four sections: income, expenses, transfer to the shared account (*Versement compte commun*) and savings, each with its own total.
-- **Computed synthesis** per person: remaining budget (*Reste à vivre*) and savings rate, plus a stacked bar showing how income is split between expenses, savings and remaining budget.
+- **One column per person** with four sections: income, expenses, joint account transfer and savings, each with its own total.
+- **Computed synthesis** per person: money left to live on and savings rate, plus a stacked bar showing how income is split between expenses, savings and what is left.
 - **Shared charge toggle**: a `CC` checkbox on each expense line marks it as a shared household charge.
 - **Investments** section per person, with a doughnut chart and a legend showing each line's amount and share.
 - **Regulated savings ceilings** (Livret A, LDDS, LEP...): each entry is a 0-100 fill rate against the legal ceiling, displayed as a progress bar with the average fill rate.
-- **Additional costs** (*Frais annexes*): free-form blocks with a title and line items, for anything outside the per-person budget (annual costs, shared income...).
+- **Other costs**: free-form blocks with a title and line items, for anything outside the per-person budget (annual costs, shared income...).
 - **Household total** card showing the combined income of everyone.
-- **Expense breakdown** (*Répartition des dépenses*): a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Autres" slice, and the legend still lists every expense line with its amount and percentage.
+- **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
 - **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons.
 - **Drag-and-drop reordering** of line items within the same list.
 - **Per-person color** picked from the column header, used as the column's accent band.
@@ -61,9 +61,9 @@ To update, run `git pull` and `npm run build` again, copy the files over the old
 
 ## Usage
 
-1. Open the command palette and run **"Insérer un dashboard budget"** ("Insert a budget dashboard"). It inserts a `budget` block with one example person at the cursor.
+1. Open the command palette and run **Budget: Insert dashboard** (*Insérer un dashboard* in French). It inserts a `budget` block with one example person at the cursor.
 2. Switch to Live Preview or Reading view to see the dashboard, then click labels and amounts to edit them.
-3. Use the `+` buttons to add people, line items and *Frais annexes* blocks.
+3. Use the `+` buttons to add people, line items and *Other costs* blocks.
 
 Every edit rewrites the JSON inside the block, so the note stays the single source of truth. If the JSON is invalid, the block shows the parse error and the raw content instead of the dashboard.
 
@@ -114,8 +114,8 @@ The `budget` block contains a JSON object:
 
 The synthesis is always computed from the data and never stored:
 
-- **Reste à vivre** (remaining budget) = income - expenses - savings. `versementCommun` is shown in its own section but is not deducted, and investments are not part of the calculation either.
-- **Taux d'épargne** (savings rate) = savings / income × 100.
+- **Left to live on** = income - expenses - savings. `versementCommun` is shown in its own section but is not deducted, and investments are not part of the calculation either.
+- **Savings rate** = savings / income × 100.
 
 ## Development
 
