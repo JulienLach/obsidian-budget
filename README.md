@@ -14,7 +14,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Computed synthesis** per person: money left to live on and savings rate, plus a stacked bar showing how income is split between expenses, savings and what is left.
 - **Shared charge toggle**: a `CC` checkbox on each expense line marks it as a shared household charge.
 - **Investments** section per person, with a doughnut chart and a legend showing each line's amount and share.
-- **Regulated savings ceilings** (Livret A, LDDS, LEP...): each entry is a 0-100 fill rate against the legal ceiling, displayed as a progress bar with the average fill rate.
+- **Savings ceilings** for savings accounts capped by law, such as the French Livret A (balance ceiling) or the UK ISA (yearly allowance): each entry is a 0-100 fill rate against that limit, displayed as a progress bar with the average fill rate.
 - **Other costs**: free-form blocks with a title and line items, for anything outside the per-person budget (annual costs, shared income...).
 - **Household total** card showing the combined income of everyone.
 - **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
@@ -89,11 +89,11 @@ The `budget` block contains a JSON object:
       "savings": [{ "label": "Monthly savings", "amount": 250 }],
       "investments": [
         { "label": "Life insurance", "amount": 8000 },
-        { "label": "PEA", "amount": 5000 }
+        { "label": "Index funds", "amount": 5000 }
       ],
       "ceilings": [
         { "label": "Livret A", "amount": 65 },
-        { "label": "LDDS", "amount": 100 }
+        { "label": "ISA", "amount": 100 }
       ]
     }
   ],
@@ -108,7 +108,7 @@ The `budget` block contains a JSON object:
 
 - `income`, `expenses`, `versementCommun` and `savings` amounts are monthly amounts in euros. `commonBlocks` items are free-form euro amounts.
 - `investments[].amount` is the amount invested so far in euros (a balance, not a monthly figure).
-- `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal ceiling), not a euro value.
+- `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal limit), not a euro value.
 - `expenses[].cc` is optional and marks a shared charge.
 - `id` must be unique per person. Missing sections default to empty lists, and unknown fields are preserved when the dashboard rewrites the block.
 
