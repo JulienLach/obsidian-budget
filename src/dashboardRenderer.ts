@@ -51,6 +51,18 @@ function locationsEqual(a: ItemLocation, b: ItemLocation | null): boolean {
 	return false;
 }
 
+function isItemLocation(value: unknown): value is ItemLocation {
+	if (typeof value !== "object" || value === null) return false;
+	const candidate = value as Record<string, unknown>;
+	if (candidate.kind === "personItem") {
+		return typeof candidate.personId === "string" && typeof candidate.section === "string" && typeof candidate.index === "number";
+	}
+	if (candidate.kind === "commonItem") {
+		return typeof candidate.blockIndex === "number" && typeof candidate.itemIndex === "number";
+	}
+	return false;
+}
+
 function sameList(a: ItemLocation, b: ItemLocation): boolean {
 	if (a.kind !== b.kind) return false;
 	if (a.kind === "personItem" && b.kind === "personItem") {
@@ -394,14 +406,15 @@ function setupDragAndDrop(row: HTMLElement, location: ItemLocation, callbacks: D
 		const raw = event.dataTransfer?.getData("application/json");
 		if (!raw) return;
 
-		let source: ItemLocation;
+		let source: unknown;
 		try {
 			source = JSON.parse(raw);
 		} catch {
 			return;
 		}
 
-		if (!sameList(source, location)) return;
+		// Un dépôt peut venir d'une autre appli : on n'accepte que nos propres positions de ligne.
+		if (!isItemLocation(source) || !sameList(source, location)) return;
 		callbacks.onMoveItem(source, indexOf(location));
 	});
 }

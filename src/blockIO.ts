@@ -25,21 +25,34 @@ export class StaleBlockError extends Error {
 	}
 }
 
-function spreadableSource(value: any): Record<string, unknown> {
-	return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+type JsonObject = Record<string, unknown>;
+
+// Le bloc est du JSON écrit à la main : chaque champ est vérifié avant usage, et un objet
+// inattendu devient {} pour que les champs inconnus restent copiables tels quels.
+function asObject(value: unknown): JsonObject {
+	return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as JsonObject) : {};
 }
 
-function toLineItem(value: any): LineItem {
+function stringOr(value: unknown, fallback: string): string {
+	return typeof value === "string" ? value : fallback;
+}
+
+function listOf<T>(value: unknown, convert: (item: unknown) => T): T[] {
+	return Array.isArray(value) ? value.map(convert) : [];
+}
+
+function toLineItem(value: unknown): LineItem {
+	const source = asObject(value);
 	return {
-		...spreadableSource(value),
-		label: typeof value?.label === "string" ? value.label : "",
-		amount: typeof value?.amount === "number" ? value.amount : 0,
+		...source,
+		label: stringOr(source.label, ""),
+		amount: typeof source.amount === "number" ? source.amount : 0,
 	};
 }
 
-function toExpenseItem(value: any): ExpenseItem {
+function toExpenseItem(value: unknown): ExpenseItem {
 	const item: ExpenseItem = toLineItem(value);
-	if (value?.cc === true) {
+	if (asObject(value).cc === true) {
 		item.cc = true;
 	} else {
 		delete item.cc;
@@ -47,26 +60,28 @@ function toExpenseItem(value: any): ExpenseItem {
 	return item;
 }
 
-function toPerson(value: any): Person {
+function toPerson(value: unknown): Person {
+	const source = asObject(value);
 	return {
-		...spreadableSource(value),
-		id: typeof value?.id === "string" ? value.id : "",
-		name: typeof value?.name === "string" ? value.name : "",
-		color: typeof value?.color === "string" ? value.color : "#888888",
-		income: Array.isArray(value?.income) ? value.income.map(toLineItem) : [],
-		expenses: Array.isArray(value?.expenses) ? value.expenses.map(toExpenseItem) : [],
-		versementCommun: Array.isArray(value?.versementCommun) ? value.versementCommun.map(toLineItem) : [],
-		savings: Array.isArray(value?.savings) ? value.savings.map(toLineItem) : [],
-		investments: Array.isArray(value?.investments) ? value.investments.map(toLineItem) : [],
-		ceilings: Array.isArray(value?.ceilings) ? value.ceilings.map(toLineItem) : [],
+		...source,
+		id: stringOr(source.id, ""),
+		name: stringOr(source.name, ""),
+		color: stringOr(source.color, "#888888"),
+		income: listOf(source.income, toLineItem),
+		expenses: listOf(source.expenses, toExpenseItem),
+		versementCommun: listOf(source.versementCommun, toLineItem),
+		savings: listOf(source.savings, toLineItem),
+		investments: listOf(source.investments, toLineItem),
+		ceilings: listOf(source.ceilings, toLineItem),
 	};
 }
 
-function toCommonBlock(value: any): CommonBlock {
+function toCommonBlock(value: unknown): CommonBlock {
+	const source = asObject(value);
 	return {
-		...spreadableSource(value),
-		title: typeof value?.title === "string" ? value.title : "",
-		items: Array.isArray(value?.items) ? value.items.map(toLineItem) : [],
+		...source,
+		title: stringOr(source.title, ""),
+		items: listOf(source.items, toLineItem),
 	};
 }
 
@@ -81,7 +96,7 @@ function dedupePersonIds(people: Person[]): Person[] {
 }
 
 export function parseBudgetBlock(raw: string): BudgetData {
-	let parsed: any;
+	let parsed: unknown;
 	try {
 		parsed = JSON.parse(raw);
 	} catch (error) {
@@ -92,10 +107,11 @@ export function parseBudgetBlock(raw: string): BudgetData {
 		throw new BudgetParseError("Le bloc doit contenir un objet JSON avec les clés people/commonBlocks.");
 	}
 
+	const root = asObject(parsed);
 	return {
-		...spreadableSource(parsed),
-		people: dedupePersonIds(Array.isArray(parsed.people) ? parsed.people.map(toPerson) : []),
-		commonBlocks: Array.isArray(parsed.commonBlocks) ? parsed.commonBlocks.map(toCommonBlock) : [],
+		...root,
+		people: dedupePersonIds(listOf(root.people, toPerson)),
+		commonBlocks: listOf(root.commonBlocks, toCommonBlock),
 	};
 }
 
