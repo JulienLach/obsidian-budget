@@ -1,6 +1,6 @@
 {
   "name": "obsidian-budget",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Fixed monthly budget dashboard rendered inside an Obsidian note.",
   "main": "main.js",
   "scripts": {

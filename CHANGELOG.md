@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-05
+
 ### Added
 
 - Section titles can be renamed by clicking them: the new title is shared by everyone and stored in an optional `sectionTitles` field of the block. Clearing a title restores the default one, which follows Obsidian's language
