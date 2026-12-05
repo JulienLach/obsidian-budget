@@ -10,9 +10,13 @@
    (.cm-sizer et .cm-content en Live Preview, .markdown-preview-sizer en mode
    Lecture). WideNoteChild (src/wideNote.ts) pose .budget-wide-note sur la vue de
    la note tant que le dashboard est affiché : redéfinir la variable sur cette vue
-   suffit, ses descendants en héritent. */
+   suffit, ses descendants en héritent. Le thème Minimal borne en plus chaque bloc
+   de la note avec ses propres variables (width: --line-width, max-width:
+   --max-width) : on les redéfinit aussi. */
 .budget-wide-note {
 	--file-line-width: 100%;
+	--line-width: 100%;
+	--max-width: 100%;
 }
 
 .budget-dashboard__group-title {
