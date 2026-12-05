@@ -35,29 +35,30 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 
 ## Installation
 
-The plugin is not published in the Obsidian community plugins catalog, so you build it from source and copy it into your vault. You need [Node.js](https://nodejs.org/) and Git.
+### From the community plugins catalog
 
-1. Clone the repository and build the plugin:
+Once the plugin is listed in the Obsidian community catalog, open *Settings → Community plugins → Browse*, search for "Budget", then install and enable it.
 
-   ```bash
-   git clone https://github.com/JulienLach/obsidian-budget.git
-   cd obsidian-budget
-   npm install
-   npm run build
-   ```
+### From a GitHub release
 
-   This creates `main.js` at the root of the repository.
-
-2. Create the plugin folder in your vault and copy the three plugin files into it. `.obsidian` is a hidden folder at the root of the vault, and the folder name `budget` is the plugin `id` from `manifest.json`:
-
-   ```bash
-   mkdir -p "/path/to/your-vault/.obsidian/plugins/budget"
-   cp main.js manifest.json styles.css "/path/to/your-vault/.obsidian/plugins/budget/"
-   ```
-
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/JulienLach/obsidian-budget/releases/latest).
+2. Create the folder `<your-vault>/.obsidian/plugins/budget/` and put the three files in it. `.obsidian` is a hidden folder at the root of the vault, and `budget` is the plugin `id` from `manifest.json`.
 3. In Obsidian, open *Settings → Community plugins*. Turn off *Restricted mode* if it is on, click the reload icon next to *Installed plugins*, then enable **Budget**.
 
-To update, run `git pull` and `npm run build` again, copy the files over the old ones, then disable and re-enable the plugin (or restart Obsidian).
+To update, replace the three files with the ones from the new release, then disable and re-enable the plugin.
+
+### From source
+
+You need [Node.js](https://nodejs.org/) 20 or later and Git:
+
+```bash
+git clone https://github.com/JulienLach/obsidian-budget.git
+cd obsidian-budget
+npm install
+npm run build
+```
+
+The build creates `main.js` at the root of the repository. Copy it with `manifest.json` and `styles.css` into the plugin folder, as in step 2 above.
 
 ## Usage
 
@@ -121,10 +122,14 @@ The synthesis is always computed from the data and never stored:
 
 ```bash
 npm install
-npm run dev     # build in watch mode (esbuild)
-npm run build   # production build to main.js
-npm test        # unit tests (Vitest)
+npm run dev        # build in watch mode (esbuild)
+npm run build      # production build to main.js
+npm run typecheck  # TypeScript type check
+npm run lint       # official Obsidian ESLint rules (eslint-plugin-obsidianmd)
+npm test           # unit tests (Vitest)
 ```
+
+GitHub Actions runs these checks on every push and pull request to `main`. To publish a release, set the new `version` in `manifest.json` (and in `versions.json` if `minAppVersion` changes), then push a tag with exactly that version, without a `v` prefix (for example `1.0.1`). The release workflow builds the plugin and attaches `main.js`, `manifest.json` and `styles.css` to the GitHub release.
 
 ## License
 
