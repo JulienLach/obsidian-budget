@@ -35,15 +35,29 @@ The plugin UI is currently in French (section labels, buttons, command name). Am
 
 ## Installation
 
-### From the community plugins browser
+The plugin is not published in the Obsidian community plugins catalog, so you build it from source and copy it into your vault. You need [Node.js](https://nodejs.org/) and Git.
 
-Search for "Budget" in *Settings → Community plugins → Browse*, then install and enable it.
+1. Clone the repository and build the plugin:
 
-### Manual installation
+   ```bash
+   git clone https://github.com/JulienLach/obsidian-budget.git
+   cd obsidian-budget
+   npm install
+   npm run build
+   ```
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the latest [release](../../releases).
-2. Copy them into `<your-vault>/.obsidian/plugins/budget/`.
-3. Reload Obsidian and enable the plugin in *Settings → Community plugins*.
+   This creates `main.js` at the root of the repository.
+
+2. Create the plugin folder in your vault and copy the three plugin files into it. `.obsidian` is a hidden folder at the root of the vault, and the folder name `budget` is the plugin `id` from `manifest.json`:
+
+   ```bash
+   mkdir -p "/path/to/your-vault/.obsidian/plugins/budget"
+   cp main.js manifest.json styles.css "/path/to/your-vault/.obsidian/plugins/budget/"
+   ```
+
+3. In Obsidian, open *Settings → Community plugins*. Turn off *Restricted mode* if it is on, click the reload icon next to *Installed plugins*, then enable **Budget**.
+
+To update, run `git pull` and `npm run build` again, copy the files over the old ones, then disable and re-enable the plugin (or restart Obsidian).
 
 ## Usage
 
