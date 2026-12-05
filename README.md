@@ -95,25 +95,6 @@ The synthesis is always computed from the data and never stored:
 - **Left to live on** = income - expenses - savings. `versementCommun` is shown in its own section but is not deducted, and investments are not part of the calculation either.
 - **Savings rate** = savings / income × 100.
 
-## Development
-
-You need [Node.js](https://nodejs.org/) 20 or later and Git:
-
-```bash
-git clone https://github.com/JulienLach/obsidian-budget.git
-cd obsidian-budget
-npm install
-npm run dev        # build in watch mode (esbuild)
-npm run build      # production build to main.js
-npm run typecheck  # TypeScript type check
-npm run lint       # official Obsidian ESLint rules (eslint-plugin-obsidianmd)
-npm test           # unit tests (Vitest)
-```
-
-To try a build in a vault, copy `main.js`, `manifest.json` and `styles.css` into `<your-vault>/.obsidian/plugins/budget/`, then reload the plugin.
-
-Development happens on the `develop` branch, where GitHub Actions runs these checks on every push and pull request. To publish a release, set the new `version` in `manifest.json` (and in `versions.json` if `minAppVersion` changes), update `CHANGELOG.md`, merge `develop` into `main`, then push a tag on `main` with exactly that version, without a `v` prefix (for example `1.0.2`). The release workflow builds the plugin and attaches `main.js`, `manifest.json` and `styles.css` to the GitHub release.
-
 ## License
 
 MIT - see [LICENSE](LICENSE).
