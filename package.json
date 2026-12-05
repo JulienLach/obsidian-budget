@@ -1,7 +1,7 @@
 {
   "name": "obsidian-budget",
   "version": "1.0.0",
-  "description": "Dashboard de budget prévisionnel fixe, rendu directement dans une note Obsidian.",
+  "description": "Fixed monthly budget dashboard rendered inside an Obsidian note.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
