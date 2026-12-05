@@ -39,7 +39,7 @@ const fr = {
 	newBlock: "Nouveau bloc",
 	insertDashboard: "Insérer un dashboard",
 	openBudget: "Ouvrir le budget",
-	noBudgetNote: "Aucune note ne contient de bloc budget.",
+	noBudgetNote: "Ouvrez une première fois la note qui contient votre budget : ce bouton l'ouvrira ensuite directement.",
 	noteNotFound: "Budget : impossible de retrouver la note pour enregistrer les modifications.",
 	blockNotFound:
 		"Budget : impossible de localiser le bloc dans la note (note renommée, aperçu, ou bloc intégré ailleurs) ; modification non enregistrée.",
@@ -88,7 +88,7 @@ const en: Strings = {
 	newBlock: "New block",
 	insertDashboard: "Insert dashboard",
 	openBudget: "Open budget",
-	noBudgetNote: "No note contains a budget block.",
+	noBudgetNote: "Open the note that contains your budget once: this button will then open it directly.",
 	noteNotFound: "Budget: could not find the note to save the changes.",
 	blockNotFound:
 		"Budget: could not locate the block in the note (renamed note, preview, or embedded block); change not saved.",

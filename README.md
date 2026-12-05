@@ -21,7 +21,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons.
 - **Drag-and-drop reordering** of line items within the same list.
 - **Per-person color** picked from the column header, used as the column's accent band.
-- **Ribbon icon** (dollar sign) that opens the first note in the vault containing a `budget` block.
+- **Ribbon icon** (dollar sign) that opens your budget note: the plugin remembers the last note where a dashboard was displayed, and follows it if you rename or move it. It never scans the vault.
 - **Wider notes**: a note containing a dashboard ignores the readable line length setting so the columns have room. Other notes are not affected.
 - Styling follows the active Obsidian theme (light, dark and community themes).
 
