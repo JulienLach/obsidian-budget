@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The allocation bar under the synthesis now shows the renamed *Expenses* and *Savings* section titles instead of the default labels
+
 ## [1.0.4] - 2026-12-05
 
 ### Added

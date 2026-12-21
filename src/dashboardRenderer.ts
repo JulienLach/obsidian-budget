@@ -184,7 +184,7 @@ function renderPersonColumn(
 		renderSection(column, person, section, titles, callbacks, autoEditLocation);
 	});
 
-	renderSynthesis(column, person);
+	renderSynthesis(column, person, titles);
 }
 
 function renderInvestmentColumn(
@@ -482,22 +482,27 @@ const ALLOCATION_SEGMENTS: AllocationSegment[] = [
 	{ key: "resteAVivre", cls: "is-reste" },
 ];
 
-function renderSynthesis(column: HTMLElement, person: Person): void {
+function renderSynthesis(column: HTMLElement, person: Person, titles: SectionTitles): void {
 	const synthesis = computeSynthesis(person);
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
 	box.createDiv({ text: labelled(t().leftToLiveOn, formatAmount(synthesis.resteAVivre)) });
 	box.createDiv({ text: labelled(t().savingsRate, formatPercent(synthesis.tauxEpargne)) });
 
-	renderAllocationBar(box, synthesis);
+	renderAllocationBar(box, synthesis, titles);
 }
 
-function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis): void {
+/** Les parts Dépenses et Épargne reprennent le titre renommé de leur section ; le reste à vivre n'est pas une section. */
+function allocationLabel(key: AllocationSegment["key"], titles: SectionTitles): string {
+	return key === "resteAVivre" ? t().allocation.resteAVivre : (titles[key] ?? t().allocation[key]);
+}
+
+function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis, titles: SectionTitles): void {
 	const income = synthesis.income;
 	const bar = box.createDiv({ cls: "budget-dashboard__allocation-bar" });
 	const legend = box.createDiv({ cls: "budget-dashboard__allocation-legend" });
 
 	ALLOCATION_SEGMENTS.forEach(({ key, cls }) => {
-		const label = t().allocation[key];
+		const label = allocationLabel(key, titles);
 		const rawValue = synthesis[key];
 		const widthValue = Math.max(0, rawValue);
 		const pct = income > 0 ? (widthValue / income) * 100 : 0;
