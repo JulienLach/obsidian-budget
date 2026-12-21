@@ -4,12 +4,24 @@ export function sumLineItems(items: LineItem[]): number {
 	return items.reduce((total, item) => total + item.amount, 0);
 }
 
+export const MONTHS_PER_YEAR = 12;
+
+/** Montant d'une ligne ramené au mois : une ligne annuelle compte pour un douzième. */
+export function monthlyAmount(item: LineItem): number {
+	return item.yearly === true ? item.amount / MONTHS_PER_YEAR : item.amount;
+}
+
+/** Total mensuel d'une section mensuelle, lignes annuelles ramenées au mois. */
+export function sumMonthlyItems(items: LineItem[]): number {
+	return items.reduce((total, item) => total + monthlyAmount(item), 0);
+}
+
 export function computeTotals(person: Person): PersonTotals {
 	return {
-		income: sumLineItems(person.income),
-		expenses: sumLineItems(person.expenses),
-		versementCommun: sumLineItems(person.versementCommun),
-		savings: sumLineItems(person.savings),
+		income: sumMonthlyItems(person.income),
+		expenses: sumMonthlyItems(person.expenses),
+		versementCommun: sumMonthlyItems(person.versementCommun),
+		savings: sumMonthlyItems(person.savings),
 	};
 }
 
@@ -27,5 +39,5 @@ export function computeSynthesis(person: Person): PersonSynthesis {
 
 /** Revenus cumulés de tout le foyer (somme des revenus de chaque personne). */
 export function computeHouseholdIncome(data: BudgetData): number {
-	return data.people.reduce((sum, person) => sum + sumLineItems(person.income), 0);
+	return data.people.reduce((sum, person) => sum + sumMonthlyItems(person.income), 0);
 }

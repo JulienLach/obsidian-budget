@@ -111,6 +111,36 @@ describe("parseBudgetBlock", () => {
 	});
 });
 
+describe("parseBudgetBlock / yearly", () => {
+	function parsePerson(person: Record<string, unknown>) {
+		return parseBudgetBlock(JSON.stringify({ people: [{ id: "alice", name: "Alice", ...person }] })).people[0];
+	}
+
+	it("garde yearly: true sur les lignes des sections mensuelles", () => {
+		const person = parsePerson({
+			income: [{ label: "Prime", amount: 1200, yearly: true }],
+			expenses: [{ label: "Assurance", amount: 480, yearly: true, cc: true }],
+			versementCommun: [{ label: "Vacances", amount: 600, yearly: true }],
+			savings: [{ label: "Livret", amount: 1200, yearly: true }],
+		});
+
+		expect(person.income[0].yearly).toBe(true);
+		expect(person.expenses[0]).toEqual({ label: "Assurance", amount: 480, yearly: true, cc: true });
+		expect(person.versementCommun[0].yearly).toBe(true);
+		expect(person.savings[0].yearly).toBe(true);
+	});
+
+	it("supprime la clé yearly quand elle ne vaut pas true", () => {
+		const person = parsePerson({
+			income: [{ label: "Salaire", amount: 2000, yearly: false }],
+			expenses: [{ label: "Loyer", amount: 600, yearly: "oui" }],
+		});
+
+		expect("yearly" in person.income[0]).toBe(false);
+		expect("yearly" in person.expenses[0]).toBe(false);
+	});
+});
+
 describe("parseBudgetBlock / sectionTitles", () => {
 	it("lit les titres de section personnalisés", () => {
 		const data = parseBudgetBlock('{ "people": [], "sectionTitles": { "versementCommun": "Virement épargne" } }');

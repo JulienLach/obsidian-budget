@@ -52,8 +52,19 @@ function toLineItem(value: unknown): LineItem {
 	};
 }
 
+/** Ligne d'une section mensuelle : `yearly` n'est gardé que s'il vaut true. */
+function toMonthlyItem(value: unknown): LineItem {
+	const item = toLineItem(value);
+	if (asObject(value).yearly === true) {
+		item.yearly = true;
+	} else {
+		delete item.yearly;
+	}
+	return item;
+}
+
 function toExpenseItem(value: unknown): ExpenseItem {
-	const item: ExpenseItem = toLineItem(value);
+	const item: ExpenseItem = toMonthlyItem(value);
 	if (asObject(value).cc === true) {
 		item.cc = true;
 	} else {
@@ -69,10 +80,10 @@ function toPerson(value: unknown): Person {
 		id: stringOr(source.id, ""),
 		name: stringOr(source.name, ""),
 		color: stringOr(source.color, "#888888"),
-		income: listOf(source.income, toLineItem),
+		income: listOf(source.income, toMonthlyItem),
 		expenses: listOf(source.expenses, toExpenseItem),
-		versementCommun: listOf(source.versementCommun, toLineItem),
-		savings: listOf(source.savings, toLineItem),
+		versementCommun: listOf(source.versementCommun, toMonthlyItem),
+		savings: listOf(source.savings, toMonthlyItem),
 		investments: listOf(source.investments, toLineItem),
 		ceilings: listOf(source.ceilings, toLineItem),
 	};

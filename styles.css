@@ -143,7 +143,8 @@
    charges communes ; révélé au survol de la ligne pour rester accessible
    sans avoir à passer par l'édition du libellé. Toujours visible dès que
    c'est coché, pour rester identifiable au premier coup d'œil. */
-.budget-dashboard__cc-toggle {
+.budget-dashboard__cc-toggle,
+.budget-dashboard__yearly-toggle {
 	display: none;
 	align-items: center;
 	gap: 0.2rem;
@@ -156,13 +157,15 @@
 	cursor: pointer;
 }
 
-.budget-dashboard__row:hover .budget-dashboard__cc-toggle {
+.budget-dashboard__row:hover .budget-dashboard__cc-toggle,
+.budget-dashboard__row:hover .budget-dashboard__yearly-toggle {
 	display: inline-flex;
 }
 
 /* Case cochée en gris : Obsidian colore les cases cochées avec --checkbox-color,
    redéfinie ici pour le bouton CC seulement. */
-.budget-dashboard__cc-toggle input {
+.budget-dashboard__cc-toggle input,
+.budget-dashboard__yearly-toggle input {
 	--checkbox-color: #c4c4c4;
 	--checkbox-color-hover: #c4c4c4;
 	margin: 0;
@@ -171,11 +174,20 @@
 }
 
 
-.budget-dashboard__cc-toggle.is-active {
+.budget-dashboard__cc-toggle.is-active,
+.budget-dashboard__yearly-toggle.is-active {
 	display: inline-flex;
 	background: var(--background-modifier-border);
 	border-color: var(--background-modifier-border);
 	color: var(--text-normal);
+}
+
+/* Équivalent mensuel d'une ligne saisie à l'année. */
+.budget-dashboard__monthly-hint {
+	font-size: 0.8em;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 .budget-dashboard__section-footer {
