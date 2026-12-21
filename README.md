@@ -21,12 +21,13 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
 - **Inline editing**: click a label or an amount to edit it, then press `Enter` to save or `Escape` to cancel. An empty or invalid amount keeps the previous one. Add or remove people, line items and blocks with the `+` and `×` buttons. Every `×` asks for confirmation before removing a line, a person or an *Other costs* block.
 - **Renamable titles**: click a person's name or an *Other costs* block title to rename it. Click a section title (for example *Joint account transfer*) to rename it for everyone, and clear it to get the default title back. The renamed *Expenses* and *Savings* titles are also used in the allocation bar.
-- **Hideable sections**: hover the *Joint account transfer*, *Investments* or *Savings ceilings* title (the button is always shown on touch screens) and click the eye button to hide that section for everyone, for example when there is no joint account. Hidden sections are listed at the top of the dashboard, click one to show it again. Income, expenses and savings feed the synthesis, so they cannot be hidden.
+- **Hideable sections**: hover the *Joint account transfer*, *Investments* or *Savings ceilings* title and click the eye button to hide that section for everyone, for example when there is no joint account. Hidden sections are listed at the top of the dashboard, click one to show it again. Income, expenses and savings feed the synthesis, so they cannot be hidden.
 - **Drag-and-drop reordering** of line items within the same list.
 - **Per-person color** picked from the column header, used as the column's accent band.
 - **Ribbon icon** (dollar sign) that opens your budget note: the plugin remembers the last note where a dashboard was displayed, and follows it if you rename or move it. It never scans the vault.
 - **Wider notes**: a note containing a dashboard ignores the readable line length setting so the columns have room. Other notes are not affected.
 - **Currency setting**: amounts are formatted in euros by default, or in US dollars, pounds sterling or Swiss francs, picked in the plugin settings.
+- **Phones and tablets**: on a computer the `CC`, `/yr` and eye buttons appear when hovering a line or a section; on touch screens they are always shown.
 - Styling follows the active Obsidian theme (light, dark and community themes).
 
 ## Screenshots
@@ -104,6 +105,8 @@ The synthesis is always computed from the data and never stored, with yearly lin
 
 - **Left to live on** = income - expenses - savings. `versementCommun` is shown in its own section but is not deducted, and investments are not part of the calculation either.
 - **Savings rate** = savings / income × 100.
+
+The household total card applies the same formulas to everyone's income, expenses and savings added up.
 
 ## License
 
