@@ -35,7 +35,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 | --- | --- |
 | ![Monthly budget in the light theme](docs/screenshots/dashboard-light.png) | ![Investments doughnuts and savings ceilings](docs/screenshots/investments.png) |
 
-![Additional costs, household total and expense breakdown](docs/screenshots/expense-breakdown.png)
+![Other costs, household synthesis and expense breakdown](docs/screenshots/expense-breakdown.png)
 
 ## Installation
 
