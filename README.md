@@ -6,7 +6,7 @@ An Obsidian plugin that renders a fixed monthly budget for one or more people as
 
 There is no separate database and no hidden file: the whole budget lives in a `budget` code block as JSON. You can edit it by hand or through the dashboard, which writes every change back to the block.
 
-The interface follows Obsidian's language: French when Obsidian is set to French, English otherwise. Amounts are shown in euros, formatted for that language.
+The interface follows Obsidian's language: French when Obsidian is set to French, English otherwise. Amounts are shown in euros by default, formatted for that language: pick the US dollar, the pound sterling or the Swiss franc instead in *Settings → Budget*.
 
 ## Features
 
@@ -26,6 +26,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Per-person color** picked from the column header, used as the column's accent band.
 - **Ribbon icon** (dollar sign) that opens your budget note: the plugin remembers the last note where a dashboard was displayed, and follows it if you rename or move it. It never scans the vault.
 - **Wider notes**: a note containing a dashboard ignores the readable line length setting so the columns have room. Other notes are not affected.
+- **Currency setting**: amounts are formatted in euros by default, or in US dollars, pounds sterling or Swiss francs, picked in the plugin settings.
 - Styling follows the active Obsidian theme (light, dark and community themes).
 
 ## Screenshots
@@ -90,9 +91,9 @@ The `budget` block contains a JSON object:
 }
 ```
 
-- `income`, `expenses`, `versementCommun` and `savings` amounts are monthly amounts in euros, unless the line is marked `yearly`. `commonBlocks` items are free-form euro amounts.
-- `investments[].amount` is the amount invested so far in euros (a balance, not a monthly figure).
-- `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal limit), not a euro value.
+- `income`, `expenses`, `versementCommun` and `savings` amounts are monthly amounts, unless the line is marked `yearly`. `commonBlocks` items are free-form amounts. Every amount is in the currency chosen in the plugin settings, which only changes how amounts are displayed: nothing is converted.
+- `investments[].amount` is the amount invested so far (a balance, not a monthly figure).
+- `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal limit), not a money value.
 - `expenses[].cc` is optional and marks a shared charge.
 - `yearly` is optional on `income`, `expenses`, `versementCommun` and `savings` lines: `"yearly": true` means `amount` is a yearly amount, counted as `amount / 12` per month in every total.
 - `sectionTitles` is optional and holds the section titles renamed from the dashboard, shared by everyone. Its keys are the section names (`income`, `expenses`, `versementCommun`, `savings`, `investments`, `ceilings`); a missing key keeps the default title, in Obsidian's language.

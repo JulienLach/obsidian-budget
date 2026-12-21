@@ -1,4 +1,4 @@
-import { App, MarkdownPostProcessorContext, Notice, TFile } from "obsidian";
+import { App, MarkdownPostProcessorContext, MarkdownRenderChild, Notice, TFile } from "obsidian";
 import {
 	AddItemTarget,
 	addCommonBlock,
@@ -32,6 +32,13 @@ let personCounter = 0;
 // cette ligne ouverte" ici, hors de toute closure d'instance, pour qu'elle
 // survive à ce ré-affichage externe et pas seulement au rendu local immédiat.
 const pendingAutoEditByPath = new Map<string, ItemLocation>();
+
+// Dashboards affichés : un réglage changé (la devise) les redessine sans rouvrir la note.
+const visibleDashboards = new Set<() => void>();
+
+export function redrawDashboards(): void {
+	visibleDashboards.forEach((draw) => draw());
+}
 
 function createEmptyPerson(): Person {
 	personCounter += 1;
@@ -152,6 +159,10 @@ export function renderBudgetBlock(
 	};
 
 	draw();
+	const lifecycle = new MarkdownRenderChild(el);
+	visibleDashboards.add(draw);
+	lifecycle.register(() => visibleDashboards.delete(draw));
+	ctx.addChild(lifecycle);
 }
 
 function renderParseError(el: HTMLElement, error: BudgetParseError, source: string): void {

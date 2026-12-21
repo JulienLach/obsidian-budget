@@ -1,7 +1,9 @@
 import { Notice, Plugin, getLanguage } from "obsidian";
 import { BUDGET_BLOCK_LANGUAGE } from "./blockIO";
-import { renderBudgetBlock } from "./dashboardController";
+import { redrawDashboards, renderBudgetBlock } from "./dashboardController";
+import { Currency, DEFAULT_CURRENCY, isCurrency, setCurrency } from "./format";
 import { setLanguage, t } from "./i18n";
+import { BudgetSettingTab, CurrencySettingHost } from "./settingsTab";
 
 // Bloc de départ inséré par la commande, avec des libellés dans la langue d'Obsidian.
 function templateBlock(): string {
@@ -25,19 +27,26 @@ function templateBlock(): string {
 interface BudgetSettings {
 	/** Note où un dashboard s'est affiché en dernier : l'icône du ruban l'ouvre sans parcourir le vault. */
 	budgetNotePath: string | null;
+	/** Devise de tous les montants affichés. */
+	currency: Currency;
 }
 
 function toSettings(saved: unknown): BudgetSettings {
-	const path = typeof saved === "object" && saved !== null ? (saved as Record<string, unknown>).budgetNotePath : null;
-	return { budgetNotePath: typeof path === "string" ? path : null };
+	const source = typeof saved === "object" && saved !== null ? (saved as Record<string, unknown>) : {};
+	return {
+		budgetNotePath: typeof source.budgetNotePath === "string" ? source.budgetNotePath : null,
+		currency: isCurrency(source.currency) ? source.currency : DEFAULT_CURRENCY,
+	};
 }
 
-export default class BudgetPlugin extends Plugin {
-	private budgetSettings: BudgetSettings = { budgetNotePath: null };
+export default class BudgetPlugin extends Plugin implements CurrencySettingHost {
+	private budgetSettings: BudgetSettings = { budgetNotePath: null, currency: DEFAULT_CURRENCY };
 
 	async onload(): Promise<void> {
 		setLanguage(getLanguage());
 		this.budgetSettings = toSettings(await this.loadData());
+		setCurrency(this.budgetSettings.currency);
+		this.addSettingTab(new BudgetSettingTab(this.app, this));
 
 		this.registerMarkdownCodeBlockProcessor(BUDGET_BLOCK_LANGUAGE, (source, el, ctx) => {
 			void this.rememberBudgetNote(ctx.sourcePath);
@@ -60,6 +69,17 @@ export default class BudgetPlugin extends Plugin {
 		});
 
 		this.addRibbonIcon("dollar-sign", t().openBudget, () => this.openBudgetNote());
+	}
+
+	getCurrency(): Currency {
+		return this.budgetSettings.currency;
+	}
+
+	async changeCurrency(currency: Currency): Promise<void> {
+		this.budgetSettings.currency = currency;
+		setCurrency(currency);
+		redrawDashboards();
+		await this.saveData(this.budgetSettings);
 	}
 
 	private async rememberBudgetNote(path: string): Promise<void> {
