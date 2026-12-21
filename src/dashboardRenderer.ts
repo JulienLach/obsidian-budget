@@ -1,6 +1,7 @@
 import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
 import { computeHouseholdIncome, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
+import { formatAmount, formatPercent } from "./format";
 import { labelled, t } from "./i18n";
 import {
 	BudgetData,
@@ -40,7 +41,7 @@ export interface DashboardCallbacks {
 	onRemoveCommonBlock: (blockIndex: number) => void;
 }
 
-/** Sections whose `amount` field actually holds a 0-100 fill rate, not a euro value. */
+/** Sections whose `amount` field actually holds a 0-100 fill rate, not a money value. */
 const PERCENT_SECTIONS: ItemSection[] = ["ceilings"];
 
 function isPercentSection(section: ItemSection): boolean {
@@ -280,7 +281,7 @@ function renderSection(
 	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
 
 	// Une moyenne de zéro ligne n'est pas une donnée, juste un 0 fabriqué - on
-	// ne l'affiche pas. Un total en euros sur une liste vide reste correct.
+	// ne l'affiche pas. Un total en devise sur une liste vide reste correct.
 	if (!(isPercent && items.length === 0)) {
 		const aggregate = isPercent ? total / items.length : total;
 		const aggregateLabel = isPercent ? t().average : t().total;
@@ -508,7 +509,7 @@ function renderItemRow(
 			callbacks.onYearlyChange(location, yearly)
 		);
 	}
-	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount), isCeiling ? "percent" : "eur");
+	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount), isCeiling ? "percent" : "money");
 	if (isYearly) {
 		row.createSpan({ cls: "budget-dashboard__monthly-hint", text: `${formatAmount(monthlyAmount(item))}${t().perMonth}` });
 	}
@@ -641,7 +642,7 @@ function createEditableAmount(
 	row: HTMLElement,
 	value: number,
 	onChange: (value: number) => void,
-	unit: "eur" | "percent" = "eur"
+	unit: "money" | "percent" = "money"
 ): void {
 	const formatter = unit === "percent" ? formatPercent : formatAmount;
 	const span = row.createSpan({ cls: "budget-dashboard__amount", text: formatter(value) });
@@ -666,12 +667,4 @@ function createEditableAmount(
 			if (event.key === "Enter") input.blur();
 		});
 	});
-}
-
-function formatAmount(value: number): string {
-	return value.toLocaleString(t().numberLocale, { style: "currency", currency: "EUR" });
-}
-
-function formatPercent(value: number): string {
-	return (value / 100).toLocaleString(t().numberLocale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

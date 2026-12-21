@@ -45,6 +45,8 @@ const fr = {
 	newBlock: "Nouveau bloc",
 	insertDashboard: "Insérer un dashboard",
 	openBudget: "Ouvrir le budget",
+	currency: "Devise",
+	currencyDescription: "Devise utilisée pour afficher tous les montants du dashboard.",
 	noBudgetNote: "Ouvrez une première fois la note qui contient votre budget : ce bouton l'ouvrira ensuite directement.",
 	noteNotFound: "Budget : impossible de retrouver la note pour enregistrer les modifications.",
 	blockNotFound:
@@ -100,6 +102,8 @@ const en: Strings = {
 	newBlock: "New block",
 	insertDashboard: "Insert dashboard",
 	openBudget: "Open budget",
+	currency: "Currency",
+	currencyDescription: "Currency used to display every amount of the dashboard.",
 	noBudgetNote: "Open the note that contains your budget once: this button will then open it directly.",
 	noteNotFound: "Budget: could not find the note to save the changes.",
 	blockNotFound:
