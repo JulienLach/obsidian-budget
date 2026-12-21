@@ -37,7 +37,17 @@ export function computeSynthesis(person: Person): PersonSynthesis {
 	return synthesisFromTotals(computeTotals(person));
 }
 
-/** Revenus cumulés de tout le foyer (somme des revenus de chaque personne). */
-export function computeHouseholdIncome(data: BudgetData): number {
-	return data.people.reduce((sum, person) => sum + sumMonthlyItems(person.income), 0);
+function addTotals(a: PersonTotals, b: PersonTotals): PersonTotals {
+	return {
+		income: a.income + b.income,
+		expenses: a.expenses + b.expenses,
+		versementCommun: a.versementCommun + b.versementCommun,
+		savings: a.savings + b.savings,
+	};
+}
+
+/** Synthèse du foyer : totaux de toutes les personnes additionnés, puis les mêmes calculs que pour une personne. */
+export function computeHouseholdSynthesis(data: BudgetData): PersonSynthesis {
+	const empty: PersonTotals = { income: 0, expenses: 0, versementCommun: 0, savings: 0 };
+	return synthesisFromTotals(data.people.map(computeTotals).reduce(addTotals, empty));
 }
