@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 ### Added
 
 - A plugin setting to choose the currency of every amount (EUR by default, USD, GBP or CHF). Open dashboards are redrawn right away. Amounts are formatted, not converted
