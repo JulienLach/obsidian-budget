@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Every `×` button asks for confirmation before removing anything: a line, a person or an *Other costs* block with all its lines
+
 ### Fixed
 
 - On touch screens, the `CC`, `/yr` and hide section buttons are always shown: they only appeared on hover, which does not exist on a phone or a tablet
