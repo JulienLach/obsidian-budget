@@ -17,7 +17,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Investments** section per person, with a doughnut chart and a legend showing each line's amount and share.
 - **Savings ceilings** for savings accounts capped by law, such as the French Livret A (balance ceiling) or the UK ISA (yearly allowance): each entry is a 0-100 fill rate against that limit, displayed as a progress bar with the average fill rate.
 - **Other costs**: free-form blocks with a title and line items, for anything outside the per-person budget (annual costs, shared income...).
-- **Household total** card showing the combined income of everyone.
+- **Household total** card: the combined income of everyone, then the same synthesis as each person, computed for the whole household (left to live on, savings rate, and the bar splitting income between expenses, savings and what is left).
 - **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
 - **Inline editing**: click a label or an amount to edit it, then press `Enter` to save or `Escape` to cancel. An empty or invalid amount keeps the previous one. Add or remove people, line items and blocks with the `+` and `×` buttons. Every `×` asks for confirmation before removing a line, a person or an *Other costs* block.
 - **Renamable titles**: click a person's name or an *Other costs* block title to rename it. Click a section title (for example *Joint account transfer*) to rename it for everyone, and clear it to get the default title back. The renamed *Expenses* and *Savings* titles are also used in the allocation bar.

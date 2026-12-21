@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-	computeHouseholdIncome,
+	computeHouseholdSynthesis,
 	computeSynthesis,
 	computeTotals,
 	monthlyAmount,
@@ -95,32 +95,52 @@ describe("computeSynthesis", () => {
 	});
 });
 
-describe("computeHouseholdIncome", () => {
+describe("computeHouseholdSynthesis", () => {
 	const bob: Person = {
 		id: "bob",
 		name: "Bob",
 		color: "#ea9257",
 		income: [{ label: "Salaire", amount: 3000 }],
 		expenses: [{ label: "Loyer", amount: 400 }],
-		versementCommun: [],
+		versementCommun: [{ label: "Compte commun", amount: 200 }],
 		savings: [{ label: "Épargne", amount: 100 }],
-		investments: [],
+		investments: [{ label: "PEA", amount: 10000 }],
 		ceilings: [],
 	};
 
-	it("additionne les revenus de toutes les personnes du foyer", () => {
+	it("additionne revenus, dépenses et épargne de toutes les personnes du foyer", () => {
 		const data: BudgetData = { people: [alice, bob], commonBlocks: [] };
-		expect(computeHouseholdIncome(data)).toBe(5000);
+		const household = computeHouseholdSynthesis(data);
+		expect(household.income).toBe(5000);
+		expect(household.expenses).toBe(1200);
+		expect(household.savings).toBe(400);
 	});
 
-	it("ramène au mois les revenus annuels", () => {
+	it("calcule le reste à vivre et le taux d'épargne du foyer comme pour une personne", () => {
+		const data: BudgetData = { people: [alice, bob], commonBlocks: [] };
+		const household = computeHouseholdSynthesis(data);
+		expect(household.resteAVivre).toBe(3400);
+		expect(household.tauxEpargne).toBe(8);
+	});
+
+	it("laisse hors calcul le versement compte commun, les investissements et les frais annexes", () => {
+		const data: BudgetData = {
+			people: [alice, bob],
+			commonBlocks: [{ title: "Frais annuels", items: [{ label: "Taxe foncière", amount: 1405 }] }],
+		};
+		expect(computeHouseholdSynthesis(data).resteAVivre).toBe(3400);
+	});
+
+	it("ramène au mois les lignes annuelles", () => {
 		const withBonus: Person = { ...bob, income: [...bob.income, { label: "Prime", amount: 2400, yearly: true }] };
 		const data: BudgetData = { people: [alice, withBonus], commonBlocks: [] };
-		expect(computeHouseholdIncome(data)).toBe(5200);
+		expect(computeHouseholdSynthesis(data).income).toBe(5200);
 	});
 
-	it("retourne 0 pour un foyer sans personne", () => {
-		const data: BudgetData = { people: [], commonBlocks: [] };
-		expect(computeHouseholdIncome(data)).toBe(0);
+	it("retourne des zéros sans diviser par zéro pour un foyer sans personne", () => {
+		const household = computeHouseholdSynthesis({ people: [], commonBlocks: [] });
+		expect(household.income).toBe(0);
+		expect(household.resteAVivre).toBe(0);
+		expect(household.tauxEpargne).toBe(0);
 	});
 });

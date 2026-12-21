@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Escape` cancels the edit of a label, an amount or a title
 - Every `×` button asks for confirmation before removing anything: a line, a person or an *Other costs* block with all its lines
 
+### Changed
+
+- The household total card shows the whole household synthesis (left to live on, savings rate and allocation bar with expenses and savings), not only the combined income. Its income label follows the renamed *Income* section title
+
 ### Fixed
 
 - An empty or invalid amount keeps the previous amount instead of becoming 0, and leaving a field without changing it no longer rewrites the note

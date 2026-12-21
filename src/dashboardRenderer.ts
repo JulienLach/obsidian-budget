@@ -1,6 +1,6 @@
 import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
-import { computeHouseholdIncome, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
+import { computeHouseholdSynthesis, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
 import { formatAmount, formatPercent, parseAmountInput } from "./format";
 import { labelled, t } from "./i18n";
 import {
@@ -130,7 +130,7 @@ export function renderDashboard(
 	const bottomRow = container.createDiv({ cls: "budget-dashboard__columns" });
 	renderCommonColumn(bottomRow, data.commonBlocks, callbacks, autoEditLocation);
 	if (data.people.length > 0) {
-		renderHouseholdCard(bottomRow, data);
+		renderHouseholdCard(bottomRow, data, view.titles);
 	}
 
 	if (data.people.length > 0) {
@@ -180,15 +180,17 @@ function renderExpenseBreakdownColumn(parent: HTMLElement, person: Person): void
 	renderExpenseChart(column, person);
 }
 
-function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
-	const income = computeHouseholdIncome(data);
+/** Revenus du foyer, puis le même bloc de synthèse que chaque personne, calculé sur tout le foyer. */
+function renderHouseholdCard(parent: HTMLElement, data: BudgetData, titles: SectionTitles): void {
+	const synthesis = computeHouseholdSynthesis(data);
 	const card = parent.createDiv({ cls: "budget-dashboard__household" });
 	card.createEl("h3", { text: t().householdTotal });
 
 	card.createDiv({
 		cls: "budget-dashboard__total",
-		text: labelled(t().income, formatAmount(income)),
+		text: labelled(sectionTitle("income", titles), formatAmount(synthesis.income)),
 	});
+	renderSynthesis(card, synthesis, titles);
 }
 
 function renderPersonColumn(
@@ -221,7 +223,7 @@ function renderPersonColumn(
 		renderSection(column, person, section, view.titles, callbacks, autoEditLocation);
 	});
 
-	renderSynthesis(column, person, view.titles);
+	renderSynthesis(column, computeSynthesis(person), view.titles);
 }
 
 function renderInvestmentColumn(
@@ -552,8 +554,7 @@ const ALLOCATION_SEGMENTS: AllocationSegment[] = [
 	{ key: "resteAVivre", cls: "is-reste" },
 ];
 
-function renderSynthesis(column: HTMLElement, person: Person, titles: SectionTitles): void {
-	const synthesis = computeSynthesis(person);
+function renderSynthesis(column: HTMLElement, synthesis: PersonSynthesis, titles: SectionTitles): void {
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
 	box.createDiv({ text: labelled(t().leftToLiveOn, formatAmount(synthesis.resteAVivre)) });
 	box.createDiv({ text: labelled(t().savingsRate, formatPercent(synthesis.tauxEpargne)) });
