@@ -20,6 +20,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
 - **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons.
 - **Renamable titles**: click a person's name or an *Other costs* block title to rename it. Click a section title (for example *Joint account transfer*) to rename it for everyone, and clear it to get the default title back. The renamed *Expenses* and *Savings* titles are also used in the allocation bar.
+- **Hideable sections**: hover the *Joint account transfer*, *Investments* or *Savings ceilings* title and click the eye button to hide that section for everyone, for example when there is no joint account. Hidden sections are listed at the top of the dashboard, click one to show it again. Income, expenses and savings feed the synthesis, so they cannot be hidden.
 - **Drag-and-drop reordering** of line items within the same list.
 - **Per-person color** picked from the column header, used as the column's accent band.
 - **Ribbon icon** (dollar sign) that opens your budget note: the plugin remembers the last note where a dashboard was displayed, and follows it if you rename or move it. It never scans the vault.
@@ -82,7 +83,8 @@ The `budget` block contains a JSON object:
       "items": [{ "label": "Car inspection", "amount": 80 }]
     }
   ],
-  "sectionTitles": { "versementCommun": "Joint savings" }
+  "sectionTitles": { "versementCommun": "Joint savings" },
+  "hiddenSections": ["ceilings"]
 }
 ```
 
@@ -91,6 +93,7 @@ The `budget` block contains a JSON object:
 - `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal limit), not a euro value.
 - `expenses[].cc` is optional and marks a shared charge.
 - `sectionTitles` is optional and holds the section titles renamed from the dashboard, shared by everyone. Its keys are the section names (`income`, `expenses`, `versementCommun`, `savings`, `investments`, `ceilings`); a missing key keeps the default title, in Obsidian's language.
+- `hiddenSections` is optional and lists the sections hidden from the dashboard, for everyone: `versementCommun`, `investments` and `ceilings`. Their lines stay in the block and come back when the section is shown again.
 - `id` must be unique per person. Missing sections default to empty lists, and unknown fields are preserved when the dashboard rewrites the block.
 
 The synthesis is always computed from the data and never stored:

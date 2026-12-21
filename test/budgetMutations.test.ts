@@ -7,6 +7,7 @@ import {
 	removeCommonBlock,
 	removeItem,
 	removePerson,
+	setSectionHidden,
 	updateCommonBlockTitle,
 	updateItemAmount,
 	updateItemCC,
@@ -404,5 +405,34 @@ describe("updateCommonBlockTitle", () => {
 		const data = baseData();
 
 		expect(updateCommonBlockTitle(data, 0, "")).toBe(data);
+	});
+});
+
+describe("setSectionHidden", () => {
+	it("masque une section sans toucher à ses lignes", () => {
+		const data = baseData();
+		const next = setSectionHidden(data, "ceilings", true);
+
+		expect(next.hiddenSections).toEqual(["ceilings"]);
+		expect(next.people).toBe(data.people);
+		expect(data.hiddenSections).toBeUndefined();
+	});
+
+	it("ne duplique pas une section déjà masquée", () => {
+		const data = { ...baseData(), hiddenSections: ["versementCommun" as const] };
+
+		expect(setSectionHidden(data, "versementCommun", true).hiddenSections).toEqual(["versementCommun"]);
+	});
+
+	it("réaffiche une section et garde les autres masquées", () => {
+		const data = { ...baseData(), hiddenSections: ["versementCommun" as const, "investments" as const] };
+
+		expect(setSectionHidden(data, "versementCommun", false).hiddenSections).toEqual(["investments"]);
+	});
+
+	it("retire hiddenSections du bloc quand plus rien n'est masqué", () => {
+		const data = { ...baseData(), hiddenSections: ["ceilings" as const] };
+
+		expect(setSectionHidden(data, "ceilings", false)).not.toHaveProperty("hiddenSections");
 	});
 });

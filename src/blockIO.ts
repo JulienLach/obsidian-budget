@@ -1,5 +1,15 @@
 import { labelled, t } from "./i18n";
-import { BudgetData, CommonBlock, ExpenseItem, ITEM_SECTIONS, LineItem, Person, SectionTitles } from "./types";
+import {
+	BudgetData,
+	CommonBlock,
+	ExpenseItem,
+	HideableSection,
+	ITEM_SECTIONS,
+	LineItem,
+	Person,
+	SectionTitles,
+	isHideableSection,
+} from "./types";
 
 export const BUDGET_BLOCK_LANGUAGE = "budget";
 
@@ -88,6 +98,15 @@ function toSectionTitles(value: unknown): SectionTitles | null {
 	return Object.keys(titles).length > 0 ? titles : null;
 }
 
+/** Garde les sections masquables connues, sans doublon ; null s'il n'en reste aucune. */
+function toHiddenSections(value: unknown): HideableSection[] | null {
+	const sections = listOf(value, (item) => item).filter((item): item is HideableSection =>
+		typeof item === "string" && isHideableSection(item)
+	);
+	const unique = [...new Set(sections)];
+	return unique.length > 0 ? unique : null;
+}
+
 function dedupePersonIds(people: Person[]): Person[] {
 	const seen = new Set<string>();
 	return people.map((person, index) => {
@@ -111,7 +130,7 @@ export function parseBudgetBlock(raw: string): BudgetData {
 	}
 
 	const root = asObject(parsed);
-	const { sectionTitles: rawTitles, ...rest } = root;
+	const { sectionTitles: rawTitles, hiddenSections: rawHidden, ...rest } = root;
 	const data: BudgetData = {
 		...rest,
 		people: dedupePersonIds(listOf(root.people, toPerson)),
@@ -119,6 +138,8 @@ export function parseBudgetBlock(raw: string): BudgetData {
 	};
 	const sectionTitles = toSectionTitles(rawTitles);
 	if (sectionTitles) data.sectionTitles = sectionTitles;
+	const hiddenSections = toHiddenSections(rawHidden);
+	if (hiddenSections) data.hiddenSections = hiddenSections;
 	return data;
 }
 

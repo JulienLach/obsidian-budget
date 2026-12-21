@@ -31,6 +31,8 @@ export interface BudgetData {
 	commonBlocks: CommonBlock[];
 	/** Titres de section renommés depuis le dashboard, communs à toutes les personnes. Une section absente garde son titre traduit. */
 	sectionTitles?: SectionTitles;
+	/** Sections masquées depuis le dashboard, pour toutes les personnes. Leurs lignes restent dans le bloc. */
+	hiddenSections?: HideableSection[];
 }
 
 export interface PersonTotals {
@@ -51,6 +53,15 @@ export const ITEM_SECTIONS = ["income", "expenses", "versementCommun", "savings"
 export type ItemSection = (typeof ITEM_SECTIONS)[number];
 
 export type SectionTitles = Partial<Record<ItemSection, string>>;
+
+/** Sections hors du calcul de la synthèse : les masquer ne laisse aucun montant invisible dans le reste à vivre. */
+export const HIDEABLE_SECTIONS = ["versementCommun", "investments", "ceilings"] as const satisfies readonly ItemSection[];
+
+export type HideableSection = (typeof HIDEABLE_SECTIONS)[number];
+
+export function isHideableSection(section: string): section is HideableSection {
+	return (HIDEABLE_SECTIONS as readonly string[]).includes(section);
+}
 
 export type ItemLocation =
 	| { kind: "personItem"; section: ItemSection; personId: string; index: number }

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The *Joint account transfer*, *Investments* and *Savings ceilings* sections can be hidden for everyone with the eye button shown when hovering their title, and shown again from the *Hidden sections* bar at the top of the dashboard. Hidden sections are stored in an optional `hiddenSections` field of the block and keep their lines
+
 ### Fixed
 
 - The allocation bar under the synthesis now shows the renamed *Expenses* and *Savings* section titles instead of the default labels

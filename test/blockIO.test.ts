@@ -138,6 +138,28 @@ describe("parseBudgetBlock / sectionTitles", () => {
 	});
 });
 
+describe("parseBudgetBlock / hiddenSections", () => {
+	it("lit les sections masquées", () => {
+		const data = parseBudgetBlock('{ "people": [], "hiddenSections": ["versementCommun", "ceilings"] }');
+
+		expect(data.hiddenSections).toEqual(["versementCommun", "ceilings"]);
+	});
+
+	it("ignore les doublons, les sections inconnues et celles qui comptent dans la synthèse", () => {
+		const data = parseBudgetBlock(
+			'{ "people": [], "hiddenSections": ["investments", "investments", "income", "savings", "unknown", 3] }'
+		);
+
+		expect(data.hiddenSections).toEqual(["investments"]);
+	});
+
+	it("n'ajoute pas hiddenSections à un bloc qui n'en a pas ou dont la valeur est inutilisable", () => {
+		expect(parseBudgetBlock('{ "people": [] }')).not.toHaveProperty("hiddenSections");
+		expect(parseBudgetBlock('{ "people": [], "hiddenSections": "versementCommun" }')).not.toHaveProperty("hiddenSections");
+		expect(parseBudgetBlock('{ "people": [], "hiddenSections": ["income"] }')).not.toHaveProperty("hiddenSections");
+	});
+});
+
 describe("serializeBudgetData", () => {
 	it("produit un JSON ré-analysable identique aux données d'origine", () => {
 		const data: BudgetData = {
