@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_CURRENCY, formatAmount, formatPercent, isCurrency, setCurrency } from "../src/format";
+import { DEFAULT_CURRENCY, formatAmount, formatPercent, isCurrency, parseAmountInput, setCurrency } from "../src/format";
 import { setLanguage } from "../src/i18n";
 
 // Le français sépare les milliers par une espace insécable fine : on compare à Intl plutôt qu'à un littéral.
@@ -50,5 +50,20 @@ describe("isCurrency", () => {
 		expect(isCurrency("eur")).toBe(false);
 		expect(isCurrency("toString")).toBe(false);
 		expect(isCurrency(undefined)).toBe(false);
+	});
+});
+
+describe("parseAmountInput", () => {
+	it("lit un montant saisi, décimales et négatifs compris", () => {
+		expect(parseAmountInput("1200")).toBe(1200);
+		expect(parseAmountInput("49.55")).toBe(49.55);
+		expect(parseAmountInput("-20")).toBe(-20);
+		expect(parseAmountInput("0")).toBe(0);
+	});
+
+	it("renvoie null pour un champ vide ou invalide, pour garder l'ancien montant", () => {
+		expect(parseAmountInput("")).toBeNull();
+		expect(parseAmountInput("abc")).toBeNull();
+		expect(parseAmountInput("Infinity")).toBeNull();
 	});
 });

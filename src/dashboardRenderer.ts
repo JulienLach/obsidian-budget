@@ -1,7 +1,7 @@
 import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
 import { computeHouseholdIncome, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
-import { formatAmount, formatPercent } from "./format";
+import { formatAmount, formatPercent, parseAmountInput } from "./format";
 import { labelled, t } from "./i18n";
 import {
 	BudgetData,
@@ -618,16 +618,43 @@ function renderCommonColumn(
 	addBlockButton.addEventListener("click", () => callbacks.onAddCommonBlock());
 }
 
+/**
+ * Remplace `span` par `input` le temps d'une édition. Entrée ou quitter le champ valide,
+ * Échap annule. `commit` renvoie false quand il n'y a rien à enregistrer (valeur inchangée
+ * ou invalide) : le texte d'origine revient sans réécrire la note.
+ */
+function openInlineEditor(span: HTMLElement, input: HTMLInputElement, commit: () => boolean): void {
+	let cancelled = false;
+	span.replaceWith(input);
+	input.focus();
+	input.addEventListener("keydown", (event) => {
+		if (event.key === "Enter") input.blur();
+		if (event.key === "Escape") {
+			// Sans ça, Obsidian traiterait aussi Échap (sortie de l'éditeur, fermeture d'un panneau...).
+			event.preventDefault();
+			event.stopPropagation();
+			cancelled = true;
+			input.blur();
+		}
+	});
+	input.addEventListener(
+		"blur",
+		() => {
+			if (cancelled || !commit()) input.replaceWith(span);
+		},
+		{ once: true }
+	);
+}
+
 function createEditableLabel(row: HTMLElement, value: string, onChange: (value: string) => void, autoEdit: boolean): void {
 	const span = row.createSpan({ cls: "budget-dashboard__label", text: value });
 
 	const openEditor = () => {
 		const input = createEl("input", { type: "text", value });
-		span.replaceWith(input);
-		input.focus();
-		input.addEventListener("blur", () => onChange(input.value), { once: true });
-		input.addEventListener("keydown", (event) => {
-			if (event.key === "Enter") input.blur();
+		openInlineEditor(span, input, () => {
+			if (input.value === value) return false;
+			onChange(input.value);
+			return true;
 		});
 	};
 
@@ -653,18 +680,11 @@ function createEditableAmount(
 			input.min = "0";
 			input.max = "100";
 		}
-		span.replaceWith(input);
-		input.focus();
-		input.addEventListener(
-			"blur",
-			() => {
-				const parsed = Number.parseFloat(input.value);
-				onChange(Number.isNaN(parsed) ? 0 : parsed);
-			},
-			{ once: true }
-		);
-		input.addEventListener("keydown", (event) => {
-			if (event.key === "Enter") input.blur();
+		openInlineEditor(span, input, () => {
+			const parsed = parseAmountInput(input.value);
+			if (parsed === null || parsed === value) return false;
+			onChange(parsed);
+			return true;
 		});
 	});
 }

@@ -9,10 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Escape` cancels the edit of a label, an amount or a title
 - Every `×` button asks for confirmation before removing anything: a line, a person or an *Other costs* block with all its lines
 
 ### Fixed
 
+- An empty or invalid amount keeps the previous amount instead of becoming 0, and leaving a field without changing it no longer rewrites the note
 - On touch screens, the `CC`, `/yr` and hide section buttons are always shown: they only appeared on hover, which does not exist on a phone or a tablet
 
 ## [1.0.5] - 2026-12-21
