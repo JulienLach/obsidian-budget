@@ -19,6 +19,7 @@ import {
 	updateSectionTitle,
 } from "./budgetMutations";
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
+import { ConfirmModal } from "./confirmModal";
 import { renderDashboard } from "./dashboardRenderer";
 import { labelled, t } from "./i18n";
 import { BudgetData, HideableSection, ItemLocation, ItemSection, LineItem, Person } from "./types";
@@ -57,6 +58,13 @@ function createEmptyPerson(): Person {
 
 function createEmptyLineItem(): LineItem {
 	return { label: t().newItem, amount: 0 };
+}
+
+function itemAt(data: BudgetData, location: ItemLocation): LineItem | undefined {
+	if (location.kind === "personItem") {
+		return data.people.find((person) => person.id === location.personId)?.[location.section][location.index];
+	}
+	return data.commonBlocks[location.blockIndex]?.items[location.itemIndex];
 }
 
 function locationOfNewItem(data: BudgetData, target: AddItemTarget): ItemLocation {
@@ -114,6 +122,8 @@ export function renderBudgetBlock(
 		return pending;
 	};
 
+	const askConfirmation = (message: string, onConfirm: () => void): void => new ConfirmModal(app, message, onConfirm).open();
+
 	const rerender = (next: BudgetData): void => {
 		data = next;
 		draw();
@@ -133,7 +143,10 @@ export function renderBudgetBlock(
 					rerender(updateSectionTitle(data, section, title, t().sections[section])),
 				onSectionHiddenChange: (section: HideableSection, hidden: boolean) =>
 					rerender(setSectionHidden(data, section, hidden)),
-				onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
+				onRemoveItem: (location: ItemLocation) => {
+					const label = itemAt(data, location)?.label ?? "";
+					askConfirmation(t().confirmRemoveItem(label), () => rerender(removeItem(data, location)));
+				},
 				onAddItem: (target: AddItemTarget) => {
 					const next = addItem(data, target, createEmptyLineItem());
 					const location = locationOfNewItem(next, target);
@@ -142,7 +155,10 @@ export function renderBudgetBlock(
 					rerender(next);
 				},
 				onAddPerson: () => rerender(addPerson(data, createEmptyPerson())),
-				onRemovePerson: (personId: string) => rerender(removePerson(data, personId)),
+				onRemovePerson: (personId: string) => {
+					const name = data.people.find((person) => person.id === personId)?.name ?? "";
+					askConfirmation(t().confirmRemovePerson(name), () => rerender(removePerson(data, personId)));
+				},
 				onColorChange: (personId: string, color: string) => rerender(updatePersonColor(data, personId, color)),
 				onPersonNameChange: (personId: string, name: string) => rerender(updatePersonName(data, personId, name)),
 				onCommonBlockTitleChange: (blockIndex: number, title: string) =>
@@ -152,7 +168,10 @@ export function renderBudgetBlock(
 					rerender(updateItemYearly(data, location, yearly)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: t().newBlock, items: [] })),
-				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
+				onRemoveCommonBlock: (blockIndex: number) => {
+					const title = data.commonBlocks[blockIndex]?.title ?? "";
+					askConfirmation(t().confirmRemoveBlock(title), () => rerender(removeCommonBlock(data, blockIndex)));
+				},
 			},
 			autoEditLocation
 		);

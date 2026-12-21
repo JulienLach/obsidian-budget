@@ -36,3 +36,14 @@ describe("setLanguage / labelled", () => {
 		);
 	});
 });
+
+describe("messages de confirmation", () => {
+	it("nomment la ligne, la personne ou le bloc supprimé dans chaque langue", () => {
+		expect(stringsFor("fr").confirmRemoveItem("Électricité")).toBe("Supprimer la ligne « Électricité » ?");
+		expect(stringsFor("en").confirmRemoveItem("Electricity")).toBe('Remove the "Electricity" line?');
+		expect(stringsFor("fr").confirmRemovePerson("Alice")).toBe("Supprimer Alice et toutes ses lignes ?");
+		expect(stringsFor("en").confirmRemovePerson("Alice")).toBe("Remove Alice and all their lines?");
+		expect(stringsFor("fr").confirmRemoveBlock("Frais annuels")).toBe("Supprimer le bloc « Frais annuels » et toutes ses lignes ?");
+		expect(stringsFor("en").confirmRemoveBlock("Annual costs")).toBe('Remove the "Annual costs" block and all its lines?');
+	});
+});

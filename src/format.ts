@@ -30,6 +30,12 @@ export function formatAmount(value: number): string {
 	return value.toLocaleString(t().numberLocale, { style: "currency", currency: currentCurrency });
 }
 
+/** Montant tapé dans un champ ; null si vide ou invalide, pour garder l'ancien montant plutôt que 0. */
+export function parseAmountInput(raw: string): number | null {
+	const parsed = Number.parseFloat(raw);
+	return Number.isFinite(parsed) ? parsed : null;
+}
+
 /** `value` est déjà un pourcentage (15 pour 15 %). */
 export function formatPercent(value: number): string {
 	return (value / 100).toLocaleString(t().numberLocale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });

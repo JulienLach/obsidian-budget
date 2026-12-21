@@ -1,7 +1,7 @@
 import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
-import { computeHouseholdIncome, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
-import { formatAmount, formatPercent } from "./format";
+import { computeHouseholdSynthesis, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
+import { formatAmount, formatPercent, parseAmountInput } from "./format";
 import { labelled, t } from "./i18n";
 import {
 	BudgetData,
@@ -130,7 +130,7 @@ export function renderDashboard(
 	const bottomRow = container.createDiv({ cls: "budget-dashboard__columns" });
 	renderCommonColumn(bottomRow, data.commonBlocks, callbacks, autoEditLocation);
 	if (data.people.length > 0) {
-		renderHouseholdCard(bottomRow, data);
+		renderHouseholdCard(bottomRow, data, view.titles);
 	}
 
 	if (data.people.length > 0) {
@@ -180,15 +180,17 @@ function renderExpenseBreakdownColumn(parent: HTMLElement, person: Person): void
 	renderExpenseChart(column, person);
 }
 
-function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
-	const income = computeHouseholdIncome(data);
+/** Revenus du foyer, puis le même bloc de synthèse que chaque personne, calculé sur tout le foyer. */
+function renderHouseholdCard(parent: HTMLElement, data: BudgetData, titles: SectionTitles): void {
+	const synthesis = computeHouseholdSynthesis(data);
 	const card = parent.createDiv({ cls: "budget-dashboard__household" });
 	card.createEl("h3", { text: t().householdTotal });
 
 	card.createDiv({
 		cls: "budget-dashboard__total",
-		text: labelled(t().income, formatAmount(income)),
+		text: labelled(sectionTitle("income", titles), formatAmount(synthesis.income)),
 	});
+	renderSynthesis(card, synthesis, titles);
 }
 
 function renderPersonColumn(
@@ -221,7 +223,7 @@ function renderPersonColumn(
 		renderSection(column, person, section, view.titles, callbacks, autoEditLocation);
 	});
 
-	renderSynthesis(column, person, view.titles);
+	renderSynthesis(column, computeSynthesis(person), view.titles);
 }
 
 function renderInvestmentColumn(
@@ -552,8 +554,7 @@ const ALLOCATION_SEGMENTS: AllocationSegment[] = [
 	{ key: "resteAVivre", cls: "is-reste" },
 ];
 
-function renderSynthesis(column: HTMLElement, person: Person, titles: SectionTitles): void {
-	const synthesis = computeSynthesis(person);
+function renderSynthesis(column: HTMLElement, synthesis: PersonSynthesis, titles: SectionTitles): void {
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
 	box.createDiv({ text: labelled(t().leftToLiveOn, formatAmount(synthesis.resteAVivre)) });
 	box.createDiv({ text: labelled(t().savingsRate, formatPercent(synthesis.tauxEpargne)) });
@@ -618,16 +619,43 @@ function renderCommonColumn(
 	addBlockButton.addEventListener("click", () => callbacks.onAddCommonBlock());
 }
 
+/**
+ * Remplace `span` par `input` le temps d'une édition. Entrée ou quitter le champ valide,
+ * Échap annule. `commit` renvoie false quand il n'y a rien à enregistrer (valeur inchangée
+ * ou invalide) : le texte d'origine revient sans réécrire la note.
+ */
+function openInlineEditor(span: HTMLElement, input: HTMLInputElement, commit: () => boolean): void {
+	let cancelled = false;
+	span.replaceWith(input);
+	input.focus();
+	input.addEventListener("keydown", (event) => {
+		if (event.key === "Enter") input.blur();
+		if (event.key === "Escape") {
+			// Sans ça, Obsidian traiterait aussi Échap (sortie de l'éditeur, fermeture d'un panneau...).
+			event.preventDefault();
+			event.stopPropagation();
+			cancelled = true;
+			input.blur();
+		}
+	});
+	input.addEventListener(
+		"blur",
+		() => {
+			if (cancelled || !commit()) input.replaceWith(span);
+		},
+		{ once: true }
+	);
+}
+
 function createEditableLabel(row: HTMLElement, value: string, onChange: (value: string) => void, autoEdit: boolean): void {
 	const span = row.createSpan({ cls: "budget-dashboard__label", text: value });
 
 	const openEditor = () => {
 		const input = createEl("input", { type: "text", value });
-		span.replaceWith(input);
-		input.focus();
-		input.addEventListener("blur", () => onChange(input.value), { once: true });
-		input.addEventListener("keydown", (event) => {
-			if (event.key === "Enter") input.blur();
+		openInlineEditor(span, input, () => {
+			if (input.value === value) return false;
+			onChange(input.value);
+			return true;
 		});
 	};
 
@@ -653,18 +681,11 @@ function createEditableAmount(
 			input.min = "0";
 			input.max = "100";
 		}
-		span.replaceWith(input);
-		input.focus();
-		input.addEventListener(
-			"blur",
-			() => {
-				const parsed = Number.parseFloat(input.value);
-				onChange(Number.isNaN(parsed) ? 0 : parsed);
-			},
-			{ once: true }
-		);
-		input.addEventListener("keydown", (event) => {
-			if (event.key === "Enter") input.blur();
+		openInlineEditor(span, input, () => {
+			const parsed = parseAmountInput(input.value);
+			if (parsed === null || parsed === value) return false;
+			onChange(parsed);
+			return true;
 		});
 	});
 }
