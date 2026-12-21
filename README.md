@@ -19,7 +19,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **Other costs**: free-form blocks with a title and line items, for anything outside the per-person budget (annual costs, shared income...).
 - **Household total** card showing the combined income of everyone.
 - **Expense breakdown**: a doughnut per person. Every expense that weighs at least 2% of the total gets its own color, smaller ones are grouped into an "Other" slice, and the legend still lists every expense line with its amount and percentage.
-- **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons.
+- **Inline editing**: click a label or an amount to edit it. Add or remove people, line items and blocks with the `+` and `×` buttons. Every `×` asks for confirmation before removing a line, a person or an *Other costs* block.
 - **Renamable titles**: click a person's name or an *Other costs* block title to rename it. Click a section title (for example *Joint account transfer*) to rename it for everyone, and clear it to get the default title back. The renamed *Expenses* and *Savings* titles are also used in the allocation bar.
 - **Hideable sections**: hover the *Joint account transfer*, *Investments* or *Savings ceilings* title (the button is always shown on touch screens) and click the eye button to hide that section for everyone, for example when there is no joint account. Hidden sections are listed at the top of the dashboard, click one to show it again. Income, expenses and savings feed the synthesis, so they cannot be hidden.
 - **Drag-and-drop reordering** of line items within the same list.
