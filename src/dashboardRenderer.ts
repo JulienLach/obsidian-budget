@@ -1,6 +1,6 @@
 import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
-import { computeHouseholdIncome, computeSynthesis, sumLineItems } from "./budgetMath";
+import { computeHouseholdIncome, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
 import { labelled, t } from "./i18n";
 import {
 	BudgetData,
@@ -14,6 +14,7 @@ import {
 	PersonSynthesis,
 	SectionTitles,
 	isHideableSection,
+	isMonthlySection,
 } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
@@ -33,6 +34,7 @@ export interface DashboardCallbacks {
 	onPersonNameChange: (personId: string, name: string) => void;
 	onCommonBlockTitleChange: (blockIndex: number, title: string) => void;
 	onCCChange: (location: ItemLocation, cc: boolean) => void;
+	onYearlyChange: (location: ItemLocation, yearly: boolean) => void;
 	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
@@ -273,7 +275,7 @@ function renderSection(
 		renderItemRow(sectionEl, item, location, callbacks, locationsEqual(location, autoEditLocation));
 	});
 
-	const total = sumLineItems(items);
+	const total = isMonthlySection(section) ? sumMonthlyItems(items) : sumLineItems(items);
 	const isPercent = isPercentSection(section);
 	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
 
@@ -390,7 +392,10 @@ const EXPENSE_OTHER_COLOR = "#9AA0A6";
 const EXPENSE_COLOR_MIN_SHARE = 0.02;
 
 function renderExpenseChart(column: HTMLElement, person: Person): void {
-	const items = [...person.expenses].sort((a, b) => b.amount - a.amount);
+	// Lignes annuelles ramenées au mois, pour qu'une assurance annuelle ne pèse pas douze fois son poids.
+	const items = person.expenses
+		.map((item) => ({ label: item.label, amount: monthlyAmount(item) }))
+		.sort((a, b) => b.amount - a.amount);
 	const total = sumLineItems(items);
 	const box = column.createDiv({ cls: "budget-dashboard__invest-chart" });
 
@@ -487,22 +492,26 @@ function renderItemRow(
 	row.createSpan({ cls: "budget-dashboard__drag-handle", text: "⠿", attr: { "aria-hidden": "true" } });
 
 	const isExpense = location.kind === "personItem" && location.section === "expenses";
-	const isCC = isExpense && (item as ExpenseItem).cc === true;
+	const isMonthly = location.kind === "personItem" && isMonthlySection(location.section);
 	const isCeiling = location.kind === "personItem" && location.section === "ceilings";
+	const isYearly = isMonthly && item.yearly === true;
 
 	if (isExpense) {
-		const ccToggle = row.createEl("label", {
-			cls: "budget-dashboard__cc-toggle" + (isCC ? " is-active" : ""),
-			title: t().sharedCharge,
-		});
-		const ccCheckbox = ccToggle.createEl("input", { type: "checkbox" });
-		ccCheckbox.checked = isCC;
-		ccCheckbox.addEventListener("change", () => callbacks.onCCChange(location, ccCheckbox.checked));
-		ccToggle.createSpan({ text: "CC" });
+		createRowToggle(row, "budget-dashboard__cc-toggle", "CC", t().sharedCharge, (item as ExpenseItem).cc === true, (cc) =>
+			callbacks.onCCChange(location, cc)
+		);
 	}
 
 	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), autoEdit);
+	if (isMonthly) {
+		createRowToggle(row, "budget-dashboard__yearly-toggle", t().yearlyToggle, t().yearlyAmount, isYearly, (yearly) =>
+			callbacks.onYearlyChange(location, yearly)
+		);
+	}
 	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount), isCeiling ? "percent" : "eur");
+	if (isYearly) {
+		row.createSpan({ cls: "budget-dashboard__monthly-hint", text: `${formatAmount(monthlyAmount(item))}${t().perMonth}` });
+	}
 
 	const removeButton = row.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
 	preventFocusLoss(removeButton);
@@ -513,6 +522,22 @@ function renderItemRow(
 		const fill = track.createDiv({ cls: "budget-dashboard__ceiling-fill" });
 		fill.style.width = `${Math.max(0, Math.min(100, item.amount))}%`;
 	}
+}
+
+/** Pastille à cocher d'une ligne (CC, /an) : révélée au survol, toujours visible une fois cochée. */
+function createRowToggle(
+	row: HTMLElement,
+	cls: string,
+	text: string,
+	title: string,
+	active: boolean,
+	onChange: (active: boolean) => void
+): void {
+	const toggle = row.createEl("label", { cls: `${cls}${active ? " is-active" : ""}`, title });
+	const checkbox = toggle.createEl("input", { type: "checkbox" });
+	checkbox.checked = active;
+	checkbox.addEventListener("change", () => onChange(checkbox.checked));
+	toggle.createSpan({ text });
 }
 
 interface AllocationSegment {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { computeHouseholdIncome, computeSynthesis, computeTotals, sumLineItems } from "../src/budgetMath";
+import {
+	computeHouseholdIncome,
+	computeSynthesis,
+	computeTotals,
+	monthlyAmount,
+	sumLineItems,
+	sumMonthlyItems,
+} from "../src/budgetMath";
 import { BudgetData, Person } from "../src/types";
 
 const alice: Person = {
@@ -24,6 +31,22 @@ describe("sumLineItems", () => {
 
 	it("retourne 0 pour une liste vide", () => {
 		expect(sumLineItems([])).toBe(0);
+	});
+});
+
+describe("monthlyAmount / sumMonthlyItems", () => {
+	it("ramène une ligne annuelle au mois et laisse une ligne mensuelle telle quelle", () => {
+		expect(monthlyAmount({ label: "Assurance", amount: 600, yearly: true })).toBe(50);
+		expect(monthlyAmount({ label: "Loyer", amount: 600 })).toBe(600);
+	});
+
+	it("additionne lignes mensuelles et lignes annuelles ramenées au mois", () => {
+		expect(
+			sumMonthlyItems([
+				{ label: "Loyer", amount: 600 },
+				{ label: "Taxe foncière", amount: 1200, yearly: true },
+			])
+		).toBe(700);
 	});
 });
 
@@ -52,6 +75,18 @@ describe("computeSynthesis", () => {
 		expect(synthesis.tauxResteRevenu).toBe(45);
 	});
 
+	it("compte les lignes annuelles pour un douzième dans les totaux et le reste à vivre", () => {
+		const withYearly: Person = {
+			...alice,
+			income: [...alice.income, { label: "Prime", amount: 1200, yearly: true }],
+			expenses: [...alice.expenses, { label: "Assurance auto", amount: 480, yearly: true }],
+		};
+		const synthesis = computeSynthesis(withYearly);
+		expect(synthesis.income).toBe(2100);
+		expect(synthesis.expenses).toBe(840);
+		expect(synthesis.resteAVivre).toBe(960);
+	});
+
 	it("ne divise pas par zéro quand le revenu est nul", () => {
 		const noIncome: Person = { ...alice, income: [] };
 		const synthesis = computeSynthesis(noIncome);
@@ -76,6 +111,12 @@ describe("computeHouseholdIncome", () => {
 	it("additionne les revenus de toutes les personnes du foyer", () => {
 		const data: BudgetData = { people: [alice, bob], commonBlocks: [] };
 		expect(computeHouseholdIncome(data)).toBe(5000);
+	});
+
+	it("ramène au mois les revenus annuels", () => {
+		const withBonus: Person = { ...bob, income: [...bob.income, { label: "Prime", amount: 2400, yearly: true }] };
+		const data: BudgetData = { people: [alice, withBonus], commonBlocks: [] };
+		expect(computeHouseholdIncome(data)).toBe(5200);
 	});
 
 	it("retourne 0 pour un foyer sans personne", () => {

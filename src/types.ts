@@ -1,6 +1,8 @@
 export interface LineItem {
 	label: string;
 	amount: number;
+	/** Sections mensuelles seulement : `amount` est un montant annuel, compté pour amount / 12 dans les totaux. */
+	yearly?: boolean;
 }
 
 export interface ExpenseItem extends LineItem {
@@ -51,6 +53,13 @@ export interface PersonSynthesis extends PersonTotals {
 export const ITEM_SECTIONS = ["income", "expenses", "versementCommun", "savings", "investments", "ceilings"] as const;
 
 export type ItemSection = (typeof ITEM_SECTIONS)[number];
+
+/** Sections en montants mensuels, les seules dont une ligne peut être saisie à l'année. */
+export const MONTHLY_SECTIONS = ["income", "expenses", "versementCommun", "savings"] as const satisfies readonly ItemSection[];
+
+export function isMonthlySection(section: ItemSection): boolean {
+	return (MONTHLY_SECTIONS as readonly ItemSection[]).includes(section);
+}
 
 export type SectionTitles = Partial<Record<ItemSection, string>>;
 

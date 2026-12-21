@@ -7,6 +7,7 @@ import {
 	LineItem,
 	Person,
 	SectionTitles,
+	isMonthlySection,
 } from "./types";
 
 function replaceAt<T>(items: T[], index: number, updater: (item: T) => T): T[] {
@@ -124,6 +125,21 @@ export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boole
 		...person,
 		expenses: replaceAt(person.expenses, location.index, (item) => ({ ...item, cc })),
 	}));
+}
+
+/** Bascule une ligne mensuelle entre montant mensuel et annuel ; le montant saisi ne change pas. */
+export function updateItemYearly(data: BudgetData, location: ItemLocation, yearly: boolean): BudgetData {
+	if (location.kind !== "personItem" || !isMonthlySection(location.section)) {
+		return data;
+	}
+	return withPerson(data, location.personId, (person) =>
+		withPersonItems(person, location.section, (items) =>
+			replaceAt(items, location.index, (item) => {
+				const { yearly: _previous, ...rest } = item;
+				return yearly ? { ...rest, yearly: true } : rest;
+			})
+		)
+	);
 }
 
 export function moveItem(data: BudgetData, location: ItemLocation, toIndex: number): BudgetData {

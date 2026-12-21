@@ -13,6 +13,7 @@ import {
 	updateItemAmount,
 	updateItemCC,
 	updateItemLabel,
+	updateItemYearly,
 	updatePersonColor,
 	updatePersonName,
 	updateSectionTitle,
@@ -140,6 +141,8 @@ export function renderBudgetBlock(
 				onCommonBlockTitleChange: (blockIndex: number, title: string) =>
 					rerender(updateCommonBlockTitle(data, blockIndex, title)),
 				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
+				onYearlyChange: (location: ItemLocation, yearly: boolean) =>
+					rerender(updateItemYearly(data, location, yearly)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: t().newBlock, items: [] })),
 				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),

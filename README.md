@@ -13,6 +13,7 @@ The interface follows Obsidian's language: French when Obsidian is set to French
 - **One column per person** with four sections: income, expenses, joint account transfer and savings, each with its own total.
 - **Computed synthesis** per person: money left to live on and savings rate, plus a stacked bar showing how income is split between expenses, savings and what is left.
 - **Shared charge toggle**: a `CC` checkbox on each expense line marks it as a shared household charge.
+- **Yearly line items**: a `/yr` toggle (*/an* in French) on income, expense, joint account transfer and savings lines turns the amount you typed into a yearly amount, for insurance, taxes or a yearly bonus. The line shows its monthly equivalent next to it, and counts for one twelfth everywhere else in the dashboard.
 - **Investments** section per person, with a doughnut chart and a legend showing each line's amount and share.
 - **Savings ceilings** for savings accounts capped by law, such as the French Livret A (balance ceiling) or the UK ISA (yearly allowance): each entry is a 0-100 fill rate against that limit, displayed as a progress bar with the average fill rate.
 - **Other costs**: free-form blocks with a title and line items, for anything outside the per-person budget (annual costs, shared income...).
@@ -63,7 +64,8 @@ The `budget` block contains a JSON object:
       "income": [{ "label": "Salary", "amount": 2400 }],
       "expenses": [
         { "label": "Rent", "amount": 700, "cc": true },
-        { "label": "Phone", "amount": 15 }
+        { "label": "Phone", "amount": 15 },
+        { "label": "Car insurance", "amount": 480, "yearly": true }
       ],
       "versementCommun": [{ "label": "Shared account", "amount": 300 }],
       "savings": [{ "label": "Monthly savings", "amount": 250 }],
@@ -88,15 +90,16 @@ The `budget` block contains a JSON object:
 }
 ```
 
-- `income`, `expenses`, `versementCommun` and `savings` amounts are monthly amounts in euros. `commonBlocks` items are free-form euro amounts.
+- `income`, `expenses`, `versementCommun` and `savings` amounts are monthly amounts in euros, unless the line is marked `yearly`. `commonBlocks` items are free-form euro amounts.
 - `investments[].amount` is the amount invested so far in euros (a balance, not a monthly figure).
 - `ceilings[].amount` is a fill rate from 0 to 100 (percentage of the account's legal limit), not a euro value.
 - `expenses[].cc` is optional and marks a shared charge.
+- `yearly` is optional on `income`, `expenses`, `versementCommun` and `savings` lines: `"yearly": true` means `amount` is a yearly amount, counted as `amount / 12` per month in every total.
 - `sectionTitles` is optional and holds the section titles renamed from the dashboard, shared by everyone. Its keys are the section names (`income`, `expenses`, `versementCommun`, `savings`, `investments`, `ceilings`); a missing key keeps the default title, in Obsidian's language.
 - `hiddenSections` is optional and lists the sections hidden from the dashboard, for everyone: `versementCommun`, `investments` and `ceilings`. Their lines stay in the block and come back when the section is shown again.
 - `id` must be unique per person. Missing sections default to empty lists, and unknown fields are preserved when the dashboard rewrites the block.
 
-The synthesis is always computed from the data and never stored:
+The synthesis is always computed from the data and never stored, with yearly lines counted as one twelfth:
 
 - **Left to live on** = income - expenses - savings. `versementCommun` is shown in its own section but is not deducted, and investments are not part of the calculation either.
 - **Savings rate** = savings / income × 100.
