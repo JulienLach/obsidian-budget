@@ -7,10 +7,12 @@ import {
 	removeCommonBlock,
 	removeItem,
 	removePerson,
+	setSectionHidden,
 	updateCommonBlockTitle,
 	updateItemAmount,
 	updateItemCC,
 	updateItemLabel,
+	updateItemYearly,
 	updatePersonColor,
 	updatePersonName,
 	updateSectionTitle,
@@ -81,6 +83,31 @@ describe("updateItemCC", () => {
 		const next = updateItemCC(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 }, true);
 
 		expect(next).toEqual(data);
+	});
+});
+
+describe("updateItemYearly", () => {
+	it("passe une ligne mensuelle à l'année sans changer le montant saisi", () => {
+		const data = baseData();
+		const next = updateItemYearly(data, { kind: "personItem", section: "expenses", personId: "alice", index: 0 }, true);
+
+		expect(next.people[0].expenses[0]).toEqual({ label: "Loyer", amount: 600, cc: true, yearly: true });
+		expect(data.people[0].expenses[0].yearly).toBeUndefined();
+	});
+
+	it("retire la clé yearly quand la ligne repasse au mois", () => {
+		const data = updateItemYearly(baseData(), { kind: "personItem", section: "savings", personId: "alice", index: 0 }, true);
+		const next = updateItemYearly(data, { kind: "personItem", section: "savings", personId: "alice", index: 0 }, false);
+
+		expect(next.people[0].savings[0]).toEqual({ label: "Épargne", amount: 300 });
+	});
+
+	it("ignore les investissements, les plafonds et les blocs communs (pas des montants mensuels)", () => {
+		const data = baseData();
+
+		expect(updateItemYearly(data, { kind: "personItem", section: "investments", personId: "alice", index: 0 }, true)).toBe(data);
+		expect(updateItemYearly(data, { kind: "personItem", section: "ceilings", personId: "alice", index: 0 }, true)).toBe(data);
+		expect(updateItemYearly(data, { kind: "commonItem", blockIndex: 0, itemIndex: 0 }, true)).toBe(data);
 	});
 });
 
@@ -404,5 +431,34 @@ describe("updateCommonBlockTitle", () => {
 		const data = baseData();
 
 		expect(updateCommonBlockTitle(data, 0, "")).toBe(data);
+	});
+});
+
+describe("setSectionHidden", () => {
+	it("masque une section sans toucher à ses lignes", () => {
+		const data = baseData();
+		const next = setSectionHidden(data, "ceilings", true);
+
+		expect(next.hiddenSections).toEqual(["ceilings"]);
+		expect(next.people).toBe(data.people);
+		expect(data.hiddenSections).toBeUndefined();
+	});
+
+	it("ne duplique pas une section déjà masquée", () => {
+		const data = { ...baseData(), hiddenSections: ["versementCommun" as const] };
+
+		expect(setSectionHidden(data, "versementCommun", true).hiddenSections).toEqual(["versementCommun"]);
+	});
+
+	it("réaffiche une section et garde les autres masquées", () => {
+		const data = { ...baseData(), hiddenSections: ["versementCommun" as const, "investments" as const] };
+
+		expect(setSectionHidden(data, "versementCommun", false).hiddenSections).toEqual(["investments"]);
+	});
+
+	it("retire hiddenSections du bloc quand plus rien n'est masqué", () => {
+		const data = { ...baseData(), hiddenSections: ["ceilings" as const] };
+
+		expect(setSectionHidden(data, "ceilings", false)).not.toHaveProperty("hiddenSections");
 	});
 });

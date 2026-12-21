@@ -1,4 +1,4 @@
-import { App, MarkdownPostProcessorContext, Notice, TFile } from "obsidian";
+import { App, MarkdownPostProcessorContext, MarkdownRenderChild, Notice, TFile } from "obsidian";
 import {
 	AddItemTarget,
 	addCommonBlock,
@@ -8,10 +8,12 @@ import {
 	removeCommonBlock,
 	removeItem,
 	removePerson,
+	setSectionHidden,
 	updateCommonBlockTitle,
 	updateItemAmount,
 	updateItemCC,
 	updateItemLabel,
+	updateItemYearly,
 	updatePersonColor,
 	updatePersonName,
 	updateSectionTitle,
@@ -19,7 +21,7 @@ import {
 import { BudgetParseError, parseBudgetBlock, replaceBlockContent, serializeBudgetData } from "./blockIO";
 import { renderDashboard } from "./dashboardRenderer";
 import { labelled, t } from "./i18n";
-import { BudgetData, ItemLocation, ItemSection, LineItem, Person } from "./types";
+import { BudgetData, HideableSection, ItemLocation, ItemSection, LineItem, Person } from "./types";
 import { WideNoteChild } from "./wideNote";
 
 let personCounter = 0;
@@ -30,6 +32,13 @@ let personCounter = 0;
 // cette ligne ouverte" ici, hors de toute closure d'instance, pour qu'elle
 // survive à ce ré-affichage externe et pas seulement au rendu local immédiat.
 const pendingAutoEditByPath = new Map<string, ItemLocation>();
+
+// Dashboards affichés : un réglage changé (la devise) les redessine sans rouvrir la note.
+const visibleDashboards = new Set<() => void>();
+
+export function redrawDashboards(): void {
+	visibleDashboards.forEach((draw) => draw());
+}
 
 function createEmptyPerson(): Person {
 	personCounter += 1;
@@ -122,6 +131,8 @@ export function renderBudgetBlock(
 				onLabelChange: (location: ItemLocation, label: string) => rerender(updateItemLabel(data, location, label)),
 				onSectionTitleChange: (section: ItemSection, title: string) =>
 					rerender(updateSectionTitle(data, section, title, t().sections[section])),
+				onSectionHiddenChange: (section: HideableSection, hidden: boolean) =>
+					rerender(setSectionHidden(data, section, hidden)),
 				onRemoveItem: (location: ItemLocation) => rerender(removeItem(data, location)),
 				onAddItem: (target: AddItemTarget) => {
 					const next = addItem(data, target, createEmptyLineItem());
@@ -137,6 +148,8 @@ export function renderBudgetBlock(
 				onCommonBlockTitleChange: (blockIndex: number, title: string) =>
 					rerender(updateCommonBlockTitle(data, blockIndex, title)),
 				onCCChange: (location: ItemLocation, cc: boolean) => rerender(updateItemCC(data, location, cc)),
+				onYearlyChange: (location: ItemLocation, yearly: boolean) =>
+					rerender(updateItemYearly(data, location, yearly)),
 				onMoveItem: (location: ItemLocation, toIndex: number) => rerender(moveItem(data, location, toIndex)),
 				onAddCommonBlock: () => rerender(addCommonBlock(data, { title: t().newBlock, items: [] })),
 				onRemoveCommonBlock: (blockIndex: number) => rerender(removeCommonBlock(data, blockIndex)),
@@ -146,6 +159,10 @@ export function renderBudgetBlock(
 	};
 
 	draw();
+	const lifecycle = new MarkdownRenderChild(el);
+	visibleDashboards.add(draw);
+	lifecycle.register(() => visibleDashboards.delete(draw));
+	ctx.addChild(lifecycle);
 }
 
 function renderParseError(el: HTMLElement, error: BudgetParseError, source: string): void {

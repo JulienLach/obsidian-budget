@@ -1,16 +1,21 @@
+import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
-import { computeHouseholdIncome, computeSynthesis, sumLineItems } from "./budgetMath";
+import { computeHouseholdIncome, computeSynthesis, monthlyAmount, sumLineItems, sumMonthlyItems } from "./budgetMath";
+import { formatAmount, formatPercent } from "./format";
 import { labelled, t } from "./i18n";
 import {
 	BudgetData,
 	CommonBlock,
 	ExpenseItem,
+	HideableSection,
 	ItemLocation,
 	ItemSection,
 	LineItem,
 	Person,
 	PersonSynthesis,
 	SectionTitles,
+	isHideableSection,
+	isMonthlySection,
 } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
@@ -21,6 +26,7 @@ export interface DashboardCallbacks {
 	onAmountChange: (location: ItemLocation, amount: number) => void;
 	onLabelChange: (location: ItemLocation, label: string) => void;
 	onSectionTitleChange: (section: ItemSection, title: string) => void;
+	onSectionHiddenChange: (section: HideableSection, hidden: boolean) => void;
 	onRemoveItem: (location: ItemLocation) => void;
 	onAddItem: (target: AddItemTarget) => void;
 	onAddPerson: () => void;
@@ -29,12 +35,13 @@ export interface DashboardCallbacks {
 	onPersonNameChange: (personId: string, name: string) => void;
 	onCommonBlockTitleChange: (blockIndex: number, title: string) => void;
 	onCCChange: (location: ItemLocation, cc: boolean) => void;
+	onYearlyChange: (location: ItemLocation, yearly: boolean) => void;
 	onMoveItem: (location: ItemLocation, toIndex: number) => void;
 	onAddCommonBlock: () => void;
 	onRemoveCommonBlock: (blockIndex: number) => void;
 }
 
-/** Sections whose `amount` field actually holds a 0-100 fill rate, not a euro value. */
+/** Sections whose `amount` field actually holds a 0-100 fill rate, not a money value. */
 const PERCENT_SECTIONS: ItemSection[] = ["ceilings"];
 
 function isPercentSection(section: ItemSection): boolean {
@@ -101,18 +108,21 @@ export function renderDashboard(
 	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
 
-	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
-
 	const titles = data.sectionTitles ?? {};
+	const view: SectionView = { titles, hidden: new Set(data.hiddenSections ?? []) };
+	renderHiddenSections(container, view, callbacks);
+
+	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
 	for (const person of data.people) {
-		renderPersonColumn(columns, person, titles, callbacks, autoEditLocation);
+		renderPersonColumn(columns, person, view, callbacks, autoEditLocation);
 	}
 
-	if (data.people.length > 0) {
+	const showInvestments = !view.hidden.has("investments") || !view.hidden.has("ceilings");
+	if (data.people.length > 0 && showInvestments) {
 		container.createEl("h3", { cls: "budget-dashboard__group-title", text: t().investments });
 		const investColumns = container.createDiv({ cls: "budget-dashboard__columns" });
 		for (const person of data.people) {
-			renderInvestmentColumn(investColumns, person, titles, callbacks, autoEditLocation);
+			renderInvestmentColumn(investColumns, person, view, callbacks, autoEditLocation);
 		}
 	}
 
@@ -129,6 +139,32 @@ export function renderDashboard(
 		for (const person of data.people) {
 			renderExpenseBreakdownColumn(expenseColumns, person);
 		}
+	}
+}
+
+/** Titres renommés et sections masquées, communs à toutes les colonnes. */
+interface SectionView {
+	titles: SectionTitles;
+	hidden: Set<HideableSection>;
+}
+
+function sectionTitle(section: ItemSection, titles: SectionTitles): string {
+	return titles[section] ?? t().sections[section];
+}
+
+/** Un bouton par section masquée pour la réafficher : sans lui, il faudrait retoucher le JSON. */
+function renderHiddenSections(container: HTMLElement, view: SectionView, callbacks: DashboardCallbacks): void {
+	if (view.hidden.size === 0) return;
+	const bar = container.createDiv({ cls: "budget-dashboard__hidden-sections" });
+	bar.createSpan({ text: labelled(t().hiddenSections, "") });
+	for (const section of view.hidden) {
+		const button = bar.createEl("button", {
+			cls: "budget-dashboard__show-section",
+			text: `+ ${sectionTitle(section, view.titles)}`,
+			attr: { "aria-label": t().showSection },
+		});
+		preventFocusLoss(button);
+		button.addEventListener("click", () => callbacks.onSectionHiddenChange(section, false));
 	}
 }
 
@@ -158,7 +194,7 @@ function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
 function renderPersonColumn(
 	parent: HTMLElement,
 	person: Person,
-	titles: SectionTitles,
+	view: SectionView,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
@@ -181,16 +217,17 @@ function renderPersonColumn(
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
 	(["income", "expenses", "versementCommun", "savings"] as ItemSection[]).forEach((section) => {
-		renderSection(column, person, section, titles, callbacks, autoEditLocation);
+		if (isHideableSection(section) && view.hidden.has(section)) return;
+		renderSection(column, person, section, view.titles, callbacks, autoEditLocation);
 	});
 
-	renderSynthesis(column, person);
+	renderSynthesis(column, person, view.titles);
 }
 
 function renderInvestmentColumn(
 	parent: HTMLElement,
 	person: Person,
-	titles: SectionTitles,
+	view: SectionView,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
@@ -202,10 +239,12 @@ function renderInvestmentColumn(
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
 	header.createSpan({ text: person.name });
 
-	renderSection(column, person, "investments", titles, callbacks, autoEditLocation);
-	renderInvestmentChart(column, person);
-	if (person.ceilings.length > 0) {
-		renderSection(column, person, "ceilings", titles, callbacks, autoEditLocation);
+	if (!view.hidden.has("investments")) {
+		renderSection(column, person, "investments", view.titles, callbacks, autoEditLocation);
+		renderInvestmentChart(column, person);
+	}
+	if (person.ceilings.length > 0 && !view.hidden.has("ceilings")) {
+		renderSection(column, person, "ceilings", view.titles, callbacks, autoEditLocation);
 	}
 }
 
@@ -220,8 +259,16 @@ function renderSection(
 	const sectionEl = column.createDiv({ cls: `budget-dashboard__section budget-dashboard__section--${section}` });
 	// Titre renommable par clic, comme un libellé de ligne ; vidé, il revient au titre traduit.
 	const heading = sectionEl.createEl("h4");
-	const title = titles[section] ?? t().sections[section];
-	createEditableLabel(heading, title, (next) => callbacks.onSectionTitleChange(section, next), false);
+	createEditableLabel(heading, sectionTitle(section, titles), (next) => callbacks.onSectionTitleChange(section, next), false);
+	if (isHideableSection(section)) {
+		const hideButton = heading.createEl("button", {
+			cls: "budget-dashboard__hide-section",
+			attr: { "aria-label": t().hideSection },
+		});
+		setIcon(hideButton, "eye-off");
+		preventFocusLoss(hideButton);
+		hideButton.addEventListener("click", () => callbacks.onSectionHiddenChange(section, true));
+	}
 
 	const items = person[section] as LineItem[];
 	items.forEach((item, index) => {
@@ -229,12 +276,12 @@ function renderSection(
 		renderItemRow(sectionEl, item, location, callbacks, locationsEqual(location, autoEditLocation));
 	});
 
-	const total = sumLineItems(items);
+	const total = isMonthlySection(section) ? sumMonthlyItems(items) : sumLineItems(items);
 	const isPercent = isPercentSection(section);
 	const footer = sectionEl.createDiv({ cls: "budget-dashboard__section-footer" });
 
 	// Une moyenne de zéro ligne n'est pas une donnée, juste un 0 fabriqué - on
-	// ne l'affiche pas. Un total en euros sur une liste vide reste correct.
+	// ne l'affiche pas. Un total en devise sur une liste vide reste correct.
 	if (!(isPercent && items.length === 0)) {
 		const aggregate = isPercent ? total / items.length : total;
 		const aggregateLabel = isPercent ? t().average : t().total;
@@ -346,7 +393,10 @@ const EXPENSE_OTHER_COLOR = "#9AA0A6";
 const EXPENSE_COLOR_MIN_SHARE = 0.02;
 
 function renderExpenseChart(column: HTMLElement, person: Person): void {
-	const items = [...person.expenses].sort((a, b) => b.amount - a.amount);
+	// Lignes annuelles ramenées au mois, pour qu'une assurance annuelle ne pèse pas douze fois son poids.
+	const items = person.expenses
+		.map((item) => ({ label: item.label, amount: monthlyAmount(item) }))
+		.sort((a, b) => b.amount - a.amount);
 	const total = sumLineItems(items);
 	const box = column.createDiv({ cls: "budget-dashboard__invest-chart" });
 
@@ -443,22 +493,26 @@ function renderItemRow(
 	row.createSpan({ cls: "budget-dashboard__drag-handle", text: "⠿", attr: { "aria-hidden": "true" } });
 
 	const isExpense = location.kind === "personItem" && location.section === "expenses";
-	const isCC = isExpense && (item as ExpenseItem).cc === true;
+	const isMonthly = location.kind === "personItem" && isMonthlySection(location.section);
 	const isCeiling = location.kind === "personItem" && location.section === "ceilings";
+	const isYearly = isMonthly && item.yearly === true;
 
 	if (isExpense) {
-		const ccToggle = row.createEl("label", {
-			cls: "budget-dashboard__cc-toggle" + (isCC ? " is-active" : ""),
-			title: t().sharedCharge,
-		});
-		const ccCheckbox = ccToggle.createEl("input", { type: "checkbox" });
-		ccCheckbox.checked = isCC;
-		ccCheckbox.addEventListener("change", () => callbacks.onCCChange(location, ccCheckbox.checked));
-		ccToggle.createSpan({ text: "CC" });
+		createRowToggle(row, "budget-dashboard__cc-toggle", "CC", t().sharedCharge, (item as ExpenseItem).cc === true, (cc) =>
+			callbacks.onCCChange(location, cc)
+		);
 	}
 
 	createEditableLabel(row, item.label, (label) => callbacks.onLabelChange(location, label), autoEdit);
-	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount), isCeiling ? "percent" : "eur");
+	if (isMonthly) {
+		createRowToggle(row, "budget-dashboard__yearly-toggle", t().yearlyToggle, t().yearlyAmount, isYearly, (yearly) =>
+			callbacks.onYearlyChange(location, yearly)
+		);
+	}
+	createEditableAmount(row, item.amount, (amount) => callbacks.onAmountChange(location, amount), isCeiling ? "percent" : "money");
+	if (isYearly) {
+		row.createSpan({ cls: "budget-dashboard__monthly-hint", text: `${formatAmount(monthlyAmount(item))}${t().perMonth}` });
+	}
 
 	const removeButton = row.createEl("button", { cls: "budget-dashboard__remove", text: "×" });
 	preventFocusLoss(removeButton);
@@ -469,6 +523,22 @@ function renderItemRow(
 		const fill = track.createDiv({ cls: "budget-dashboard__ceiling-fill" });
 		fill.style.width = `${Math.max(0, Math.min(100, item.amount))}%`;
 	}
+}
+
+/** Pastille à cocher d'une ligne (CC, /an) : révélée au survol, toujours visible une fois cochée. */
+function createRowToggle(
+	row: HTMLElement,
+	cls: string,
+	text: string,
+	title: string,
+	active: boolean,
+	onChange: (active: boolean) => void
+): void {
+	const toggle = row.createEl("label", { cls: `${cls}${active ? " is-active" : ""}`, title });
+	const checkbox = toggle.createEl("input", { type: "checkbox" });
+	checkbox.checked = active;
+	checkbox.addEventListener("change", () => onChange(checkbox.checked));
+	toggle.createSpan({ text });
 }
 
 interface AllocationSegment {
@@ -482,22 +552,27 @@ const ALLOCATION_SEGMENTS: AllocationSegment[] = [
 	{ key: "resteAVivre", cls: "is-reste" },
 ];
 
-function renderSynthesis(column: HTMLElement, person: Person): void {
+function renderSynthesis(column: HTMLElement, person: Person, titles: SectionTitles): void {
 	const synthesis = computeSynthesis(person);
 	const box = column.createDiv({ cls: "budget-dashboard__synthesis" });
 	box.createDiv({ text: labelled(t().leftToLiveOn, formatAmount(synthesis.resteAVivre)) });
 	box.createDiv({ text: labelled(t().savingsRate, formatPercent(synthesis.tauxEpargne)) });
 
-	renderAllocationBar(box, synthesis);
+	renderAllocationBar(box, synthesis, titles);
 }
 
-function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis): void {
+/** Les parts Dépenses et Épargne reprennent le titre renommé de leur section ; le reste à vivre n'est pas une section. */
+function allocationLabel(key: AllocationSegment["key"], titles: SectionTitles): string {
+	return key === "resteAVivre" ? t().allocation.resteAVivre : (titles[key] ?? t().allocation[key]);
+}
+
+function renderAllocationBar(box: HTMLElement, synthesis: PersonSynthesis, titles: SectionTitles): void {
 	const income = synthesis.income;
 	const bar = box.createDiv({ cls: "budget-dashboard__allocation-bar" });
 	const legend = box.createDiv({ cls: "budget-dashboard__allocation-legend" });
 
 	ALLOCATION_SEGMENTS.forEach(({ key, cls }) => {
-		const label = t().allocation[key];
+		const label = allocationLabel(key, titles);
 		const rawValue = synthesis[key];
 		const widthValue = Math.max(0, rawValue);
 		const pct = income > 0 ? (widthValue / income) * 100 : 0;
@@ -567,7 +642,7 @@ function createEditableAmount(
 	row: HTMLElement,
 	value: number,
 	onChange: (value: number) => void,
-	unit: "eur" | "percent" = "eur"
+	unit: "money" | "percent" = "money"
 ): void {
 	const formatter = unit === "percent" ? formatPercent : formatAmount;
 	const span = row.createSpan({ cls: "budget-dashboard__amount", text: formatter(value) });
@@ -592,12 +667,4 @@ function createEditableAmount(
 			if (event.key === "Enter") input.blur();
 		});
 	});
-}
-
-function formatAmount(value: number): string {
-	return value.toLocaleString(t().numberLocale, { style: "currency", currency: "EUR" });
-}
-
-function formatPercent(value: number): string {
-	return (value / 100).toLocaleString(t().numberLocale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

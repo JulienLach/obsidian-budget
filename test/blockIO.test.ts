@@ -111,6 +111,36 @@ describe("parseBudgetBlock", () => {
 	});
 });
 
+describe("parseBudgetBlock / yearly", () => {
+	function parsePerson(person: Record<string, unknown>) {
+		return parseBudgetBlock(JSON.stringify({ people: [{ id: "alice", name: "Alice", ...person }] })).people[0];
+	}
+
+	it("garde yearly: true sur les lignes des sections mensuelles", () => {
+		const person = parsePerson({
+			income: [{ label: "Prime", amount: 1200, yearly: true }],
+			expenses: [{ label: "Assurance", amount: 480, yearly: true, cc: true }],
+			versementCommun: [{ label: "Vacances", amount: 600, yearly: true }],
+			savings: [{ label: "Livret", amount: 1200, yearly: true }],
+		});
+
+		expect(person.income[0].yearly).toBe(true);
+		expect(person.expenses[0]).toEqual({ label: "Assurance", amount: 480, yearly: true, cc: true });
+		expect(person.versementCommun[0].yearly).toBe(true);
+		expect(person.savings[0].yearly).toBe(true);
+	});
+
+	it("supprime la clé yearly quand elle ne vaut pas true", () => {
+		const person = parsePerson({
+			income: [{ label: "Salaire", amount: 2000, yearly: false }],
+			expenses: [{ label: "Loyer", amount: 600, yearly: "oui" }],
+		});
+
+		expect("yearly" in person.income[0]).toBe(false);
+		expect("yearly" in person.expenses[0]).toBe(false);
+	});
+});
+
 describe("parseBudgetBlock / sectionTitles", () => {
 	it("lit les titres de section personnalisés", () => {
 		const data = parseBudgetBlock('{ "people": [], "sectionTitles": { "versementCommun": "Virement épargne" } }');
@@ -135,6 +165,28 @@ describe("parseBudgetBlock / sectionTitles", () => {
 	it("retire un sectionTitles invalide ou sans titre utilisable", () => {
 		expect(parseBudgetBlock('{ "people": [], "sectionTitles": "oops" }')).not.toHaveProperty("sectionTitles");
 		expect(parseBudgetBlock('{ "people": [], "sectionTitles": { "income": "" } }')).not.toHaveProperty("sectionTitles");
+	});
+});
+
+describe("parseBudgetBlock / hiddenSections", () => {
+	it("lit les sections masquées", () => {
+		const data = parseBudgetBlock('{ "people": [], "hiddenSections": ["versementCommun", "ceilings"] }');
+
+		expect(data.hiddenSections).toEqual(["versementCommun", "ceilings"]);
+	});
+
+	it("ignore les doublons, les sections inconnues et celles qui comptent dans la synthèse", () => {
+		const data = parseBudgetBlock(
+			'{ "people": [], "hiddenSections": ["investments", "investments", "income", "savings", "unknown", 3] }'
+		);
+
+		expect(data.hiddenSections).toEqual(["investments"]);
+	});
+
+	it("n'ajoute pas hiddenSections à un bloc qui n'en a pas ou dont la valeur est inutilisable", () => {
+		expect(parseBudgetBlock('{ "people": [] }')).not.toHaveProperty("hiddenSections");
+		expect(parseBudgetBlock('{ "people": [], "hiddenSections": "versementCommun" }')).not.toHaveProperty("hiddenSections");
+		expect(parseBudgetBlock('{ "people": [], "hiddenSections": ["income"] }')).not.toHaveProperty("hiddenSections");
 	});
 });
 

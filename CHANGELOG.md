@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-21
+
+### Added
+
+- A plugin setting to choose the currency of every amount (EUR by default, USD, GBP or CHF). Open dashboards are redrawn right away. Amounts are formatted, not converted
+- Yearly line items: the `/yr` toggle on an income, expense, joint account transfer or savings line marks its amount as yearly (insurance, taxes...). The line shows its monthly equivalent and counts for one twelfth in the totals, the synthesis, the household total and the expense breakdown. Stored as `"yearly": true` on the line
+- The *Joint account transfer*, *Investments* and *Savings ceilings* sections can be hidden for everyone with the eye button shown when hovering their title, and shown again from the *Hidden sections* bar at the top of the dashboard. Hidden sections are stored in an optional `hiddenSections` field of the block and keep their lines
+
+### Fixed
+
+- The allocation bar under the synthesis now shows the renamed *Expenses* and *Savings* section titles instead of the default labels
+
 ## [1.0.4] - 2026-12-05
 
 ### Added

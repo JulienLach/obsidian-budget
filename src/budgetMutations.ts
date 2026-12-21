@@ -1,4 +1,14 @@
-import { BudgetData, CommonBlock, ItemLocation, ItemSection, LineItem, Person, SectionTitles } from "./types";
+import {
+	BudgetData,
+	CommonBlock,
+	HideableSection,
+	ItemLocation,
+	ItemSection,
+	LineItem,
+	Person,
+	SectionTitles,
+	isMonthlySection,
+} from "./types";
 
 function replaceAt<T>(items: T[], index: number, updater: (item: T) => T): T[] {
 	return items.map((item, i) => (i === index ? updater(item) : item));
@@ -99,6 +109,14 @@ export function updateSectionTitle(data: BudgetData, section: ItemSection, title
 	return Object.keys(titles).length > 0 ? { ...rest, sectionTitles: titles } : rest;
 }
 
+/** Masque ou réaffiche une section pour toutes les personnes ; la clé disparaît du bloc quand plus rien n'est masqué. */
+export function setSectionHidden(data: BudgetData, section: HideableSection, hidden: boolean): BudgetData {
+	const { hiddenSections, ...rest } = data;
+	const others = (hiddenSections ?? []).filter((candidate) => candidate !== section);
+	const next = hidden ? [...others, section] : others;
+	return next.length > 0 ? { ...rest, hiddenSections: next } : rest;
+}
+
 export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boolean): BudgetData {
 	if (location.kind !== "personItem" || location.section !== "expenses") {
 		return data;
@@ -107,6 +125,21 @@ export function updateItemCC(data: BudgetData, location: ItemLocation, cc: boole
 		...person,
 		expenses: replaceAt(person.expenses, location.index, (item) => ({ ...item, cc })),
 	}));
+}
+
+/** Bascule une ligne mensuelle entre montant mensuel et annuel ; le montant saisi ne change pas. */
+export function updateItemYearly(data: BudgetData, location: ItemLocation, yearly: boolean): BudgetData {
+	if (location.kind !== "personItem" || !isMonthlySection(location.section)) {
+		return data;
+	}
+	return withPerson(data, location.personId, (person) =>
+		withPersonItems(person, location.section, (items) =>
+			replaceAt(items, location.index, (item) => {
+				const { yearly: _previous, ...rest } = item;
+				return yearly ? { ...rest, yearly: true } : rest;
+			})
+		)
+	);
 }
 
 export function moveItem(data: BudgetData, location: ItemLocation, toIndex: number): BudgetData {

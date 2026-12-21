@@ -96,6 +96,9 @@
 }
 
 .budget-dashboard__section h4 {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
 	margin: 0 0 0.25rem 0;
 	font-size: 0.85em;
 	text-transform: uppercase;
@@ -140,7 +143,8 @@
    charges communes ; révélé au survol de la ligne pour rester accessible
    sans avoir à passer par l'édition du libellé. Toujours visible dès que
    c'est coché, pour rester identifiable au premier coup d'œil. */
-.budget-dashboard__cc-toggle {
+.budget-dashboard__cc-toggle,
+.budget-dashboard__yearly-toggle {
 	display: none;
 	align-items: center;
 	gap: 0.2rem;
@@ -153,13 +157,15 @@
 	cursor: pointer;
 }
 
-.budget-dashboard__row:hover .budget-dashboard__cc-toggle {
+.budget-dashboard__row:hover .budget-dashboard__cc-toggle,
+.budget-dashboard__row:hover .budget-dashboard__yearly-toggle {
 	display: inline-flex;
 }
 
 /* Case cochée en gris : Obsidian colore les cases cochées avec --checkbox-color,
    redéfinie ici pour le bouton CC seulement. */
-.budget-dashboard__cc-toggle input {
+.budget-dashboard__cc-toggle input,
+.budget-dashboard__yearly-toggle input {
 	--checkbox-color: #c4c4c4;
 	--checkbox-color-hover: #c4c4c4;
 	margin: 0;
@@ -168,11 +174,20 @@
 }
 
 
-.budget-dashboard__cc-toggle.is-active {
+.budget-dashboard__cc-toggle.is-active,
+.budget-dashboard__yearly-toggle.is-active {
 	display: inline-flex;
 	background: var(--background-modifier-border);
 	border-color: var(--background-modifier-border);
 	color: var(--text-normal);
+}
+
+/* Équivalent mensuel d'une ligne saisie à l'année. */
+.budget-dashboard__monthly-hint {
+	font-size: 0.8em;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 .budget-dashboard__section-footer {
@@ -406,6 +421,42 @@
 	margin-bottom: 0.4rem;
 }
 
+/* Masquer une section : révélé au survol de la section, comme le bouton CC,
+   pour ne pas encombrer les titres. */
+.budget-dashboard__hide-section {
+	display: none;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0 0.25rem;
+	height: auto;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.budget-dashboard__hide-section svg {
+	width: 0.9em;
+	height: 0.9em;
+}
+
+.budget-dashboard__section:hover .budget-dashboard__hide-section {
+	display: inline-flex;
+}
+
+.budget-dashboard__hide-section:hover {
+	color: var(--text-normal);
+}
+
+.budget-dashboard__hidden-sections {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 0.75rem;
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+
 .budget-dashboard__remove {
 	background: transparent;
 	border: none;
@@ -420,7 +471,8 @@
 
 .budget-dashboard__add-item,
 .budget-dashboard__add-person,
-.budget-dashboard__add-block {
+.budget-dashboard__add-block,
+.budget-dashboard__show-section {
 	background: transparent;
 	border: 1px dashed var(--background-modifier-border);
 	border-radius: 4px;
@@ -430,13 +482,15 @@
 	margin-top: 0.25rem;
 }
 
-.budget-dashboard__add-person {
+.budget-dashboard__add-person,
+.budget-dashboard__show-section {
 	margin-top: 0;
 }
 
 .budget-dashboard__add-item:hover,
 .budget-dashboard__add-person:hover,
-.budget-dashboard__add-block:hover {
+.budget-dashboard__add-block:hover,
+.budget-dashboard__show-section:hover {
 	color: var(--text-normal);
 	border-color: var(--text-accent);
 }
