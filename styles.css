@@ -506,3 +506,13 @@
 	white-space: pre-wrap;
 	color: var(--text-muted);
 }
+
+/* Écrans tactiles : pas de survol, donc les boutons révélés au survol (CC, /an,
+   masquer une section) restent affichés pour être atteignables au doigt. */
+@media (hover: none) {
+	.budget-dashboard__cc-toggle,
+	.budget-dashboard__yearly-toggle,
+	.budget-dashboard__hide-section {
+		display: inline-flex;
+	}
+}
