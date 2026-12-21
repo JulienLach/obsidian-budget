@@ -96,6 +96,9 @@
 }
 
 .budget-dashboard__section h4 {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
 	margin: 0 0 0.25rem 0;
 	font-size: 0.85em;
 	text-transform: uppercase;
@@ -406,6 +409,42 @@
 	margin-bottom: 0.4rem;
 }
 
+/* Masquer une section : révélé au survol de la section, comme le bouton CC,
+   pour ne pas encombrer les titres. */
+.budget-dashboard__hide-section {
+	display: none;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0 0.25rem;
+	height: auto;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.budget-dashboard__hide-section svg {
+	width: 0.9em;
+	height: 0.9em;
+}
+
+.budget-dashboard__section:hover .budget-dashboard__hide-section {
+	display: inline-flex;
+}
+
+.budget-dashboard__hide-section:hover {
+	color: var(--text-normal);
+}
+
+.budget-dashboard__hidden-sections {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 0.75rem;
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+
 .budget-dashboard__remove {
 	background: transparent;
 	border: none;
@@ -420,7 +459,8 @@
 
 .budget-dashboard__add-item,
 .budget-dashboard__add-person,
-.budget-dashboard__add-block {
+.budget-dashboard__add-block,
+.budget-dashboard__show-section {
 	background: transparent;
 	border: 1px dashed var(--background-modifier-border);
 	border-radius: 4px;
@@ -430,13 +470,15 @@
 	margin-top: 0.25rem;
 }
 
-.budget-dashboard__add-person {
+.budget-dashboard__add-person,
+.budget-dashboard__show-section {
 	margin-top: 0;
 }
 
 .budget-dashboard__add-item:hover,
 .budget-dashboard__add-person:hover,
-.budget-dashboard__add-block:hover {
+.budget-dashboard__add-block:hover,
+.budget-dashboard__show-section:hover {
 	color: var(--text-normal);
 	border-color: var(--text-accent);
 }

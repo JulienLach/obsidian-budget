@@ -1,3 +1,4 @@
+import { setIcon } from "obsidian";
 import { AddItemTarget } from "./budgetMutations";
 import { computeHouseholdIncome, computeSynthesis, sumLineItems } from "./budgetMath";
 import { labelled, t } from "./i18n";
@@ -5,12 +6,14 @@ import {
 	BudgetData,
 	CommonBlock,
 	ExpenseItem,
+	HideableSection,
 	ItemLocation,
 	ItemSection,
 	LineItem,
 	Person,
 	PersonSynthesis,
 	SectionTitles,
+	isHideableSection,
 } from "./types";
 
 function preventFocusLoss(button: HTMLElement): void {
@@ -21,6 +24,7 @@ export interface DashboardCallbacks {
 	onAmountChange: (location: ItemLocation, amount: number) => void;
 	onLabelChange: (location: ItemLocation, label: string) => void;
 	onSectionTitleChange: (section: ItemSection, title: string) => void;
+	onSectionHiddenChange: (section: HideableSection, hidden: boolean) => void;
 	onRemoveItem: (location: ItemLocation) => void;
 	onAddItem: (target: AddItemTarget) => void;
 	onAddPerson: () => void;
@@ -101,18 +105,21 @@ export function renderDashboard(
 	preventFocusLoss(addPersonButton);
 	addPersonButton.addEventListener("click", () => callbacks.onAddPerson());
 
-	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
-
 	const titles = data.sectionTitles ?? {};
+	const view: SectionView = { titles, hidden: new Set(data.hiddenSections ?? []) };
+	renderHiddenSections(container, view, callbacks);
+
+	const columns = container.createDiv({ cls: "budget-dashboard__columns" });
 	for (const person of data.people) {
-		renderPersonColumn(columns, person, titles, callbacks, autoEditLocation);
+		renderPersonColumn(columns, person, view, callbacks, autoEditLocation);
 	}
 
-	if (data.people.length > 0) {
+	const showInvestments = !view.hidden.has("investments") || !view.hidden.has("ceilings");
+	if (data.people.length > 0 && showInvestments) {
 		container.createEl("h3", { cls: "budget-dashboard__group-title", text: t().investments });
 		const investColumns = container.createDiv({ cls: "budget-dashboard__columns" });
 		for (const person of data.people) {
-			renderInvestmentColumn(investColumns, person, titles, callbacks, autoEditLocation);
+			renderInvestmentColumn(investColumns, person, view, callbacks, autoEditLocation);
 		}
 	}
 
@@ -129,6 +136,32 @@ export function renderDashboard(
 		for (const person of data.people) {
 			renderExpenseBreakdownColumn(expenseColumns, person);
 		}
+	}
+}
+
+/** Titres renommés et sections masquées, communs à toutes les colonnes. */
+interface SectionView {
+	titles: SectionTitles;
+	hidden: Set<HideableSection>;
+}
+
+function sectionTitle(section: ItemSection, titles: SectionTitles): string {
+	return titles[section] ?? t().sections[section];
+}
+
+/** Un bouton par section masquée pour la réafficher : sans lui, il faudrait retoucher le JSON. */
+function renderHiddenSections(container: HTMLElement, view: SectionView, callbacks: DashboardCallbacks): void {
+	if (view.hidden.size === 0) return;
+	const bar = container.createDiv({ cls: "budget-dashboard__hidden-sections" });
+	bar.createSpan({ text: labelled(t().hiddenSections, "") });
+	for (const section of view.hidden) {
+		const button = bar.createEl("button", {
+			cls: "budget-dashboard__show-section",
+			text: `+ ${sectionTitle(section, view.titles)}`,
+			attr: { "aria-label": t().showSection },
+		});
+		preventFocusLoss(button);
+		button.addEventListener("click", () => callbacks.onSectionHiddenChange(section, false));
 	}
 }
 
@@ -158,7 +191,7 @@ function renderHouseholdCard(parent: HTMLElement, data: BudgetData): void {
 function renderPersonColumn(
 	parent: HTMLElement,
 	person: Person,
-	titles: SectionTitles,
+	view: SectionView,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
@@ -181,16 +214,17 @@ function renderPersonColumn(
 	removeButton.addEventListener("click", () => callbacks.onRemovePerson(person.id));
 
 	(["income", "expenses", "versementCommun", "savings"] as ItemSection[]).forEach((section) => {
-		renderSection(column, person, section, titles, callbacks, autoEditLocation);
+		if (isHideableSection(section) && view.hidden.has(section)) return;
+		renderSection(column, person, section, view.titles, callbacks, autoEditLocation);
 	});
 
-	renderSynthesis(column, person, titles);
+	renderSynthesis(column, person, view.titles);
 }
 
 function renderInvestmentColumn(
 	parent: HTMLElement,
 	person: Person,
-	titles: SectionTitles,
+	view: SectionView,
 	callbacks: DashboardCallbacks,
 	autoEditLocation: ItemLocation | null
 ): void {
@@ -202,10 +236,12 @@ function renderInvestmentColumn(
 	const header = column.createDiv({ cls: "budget-dashboard__person-header" });
 	header.createSpan({ text: person.name });
 
-	renderSection(column, person, "investments", titles, callbacks, autoEditLocation);
-	renderInvestmentChart(column, person);
-	if (person.ceilings.length > 0) {
-		renderSection(column, person, "ceilings", titles, callbacks, autoEditLocation);
+	if (!view.hidden.has("investments")) {
+		renderSection(column, person, "investments", view.titles, callbacks, autoEditLocation);
+		renderInvestmentChart(column, person);
+	}
+	if (person.ceilings.length > 0 && !view.hidden.has("ceilings")) {
+		renderSection(column, person, "ceilings", view.titles, callbacks, autoEditLocation);
 	}
 }
 
@@ -220,8 +256,16 @@ function renderSection(
 	const sectionEl = column.createDiv({ cls: `budget-dashboard__section budget-dashboard__section--${section}` });
 	// Titre renommable par clic, comme un libellé de ligne ; vidé, il revient au titre traduit.
 	const heading = sectionEl.createEl("h4");
-	const title = titles[section] ?? t().sections[section];
-	createEditableLabel(heading, title, (next) => callbacks.onSectionTitleChange(section, next), false);
+	createEditableLabel(heading, sectionTitle(section, titles), (next) => callbacks.onSectionTitleChange(section, next), false);
+	if (isHideableSection(section)) {
+		const hideButton = heading.createEl("button", {
+			cls: "budget-dashboard__hide-section",
+			attr: { "aria-label": t().hideSection },
+		});
+		setIcon(hideButton, "eye-off");
+		preventFocusLoss(hideButton);
+		hideButton.addEventListener("click", () => callbacks.onSectionHiddenChange(section, true));
+	}
 
 	const items = person[section] as LineItem[];
 	items.forEach((item, index) => {
