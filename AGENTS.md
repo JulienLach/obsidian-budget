@@ -1,41 +1,41 @@
 # AGENTS.md - obsidian-budget
 
-Détails propres à ce projet. Les guidelines générales sont dans l'`AGENTS.md` global.
+Project-specific guide for coding agents. The maintainer's general guidelines live in a personal global `AGENTS.md`, outside this repository.
 
-## Vue d'ensemble
+## Overview
 
-Plugin Obsidian « Budget », publié dans le catalogue communautaire : il affiche un budget mensuel sous forme de tableau de bord modifiable dans une note. Ni backend ni base de données : les sections API, auth et SQL du global ne s'appliquent pas.
+"Budget" is an Obsidian plugin published in the community catalog: it renders a monthly budget as an editable dashboard inside a note. There is no backend and no database: the API, auth and SQL sections of the global guidelines do not apply.
 
-Stack : TypeScript et API Obsidian, sans framework ni dépendance à l'exécution. Bundle `main.js` avec esbuild. Fonctionnalités et format des données : `README.md`.
+Stack: TypeScript and the Obsidian API, with no framework and no runtime dependency. Bundled into `main.js` with esbuild. Features and data format: see `README.md`.
 
-## Organisation (`src/`)
+## Code layout (`src/`)
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `main.ts`, `settingsTab.ts` | Chargement du plugin, commande, ruban, réglages |
-| `blockIO.ts` | Lire, valider et réécrire le JSON du bloc `budget` |
-| `budgetMath.ts` | Calculs (totaux, reste à vivre, taux d'épargne), fonctions pures |
-| `budgetMutations.ts` | Modifications : chaque fonction reçoit un `BudgetData` et en renvoie un nouveau |
-| `dashboardController.ts` | Relie le bloc, l'affichage et l'écriture dans la note |
-| `dashboardRenderer.ts` | Construction du DOM |
-| `i18n.ts`, `format.ts` | Textes français et anglais, montants et devises |
+| `main.ts`, `settingsTab.ts` | Plugin loading, command, ribbon icon, settings |
+| `blockIO.ts` | Read, validate and rewrite the JSON of the `budget` block |
+| `budgetMath.ts` | Calculations (totals, left to live on, savings rate), pure functions |
+| `budgetMutations.ts` | Edits: each function takes a `BudgetData` and returns a new one |
+| `dashboardController.ts` | Connects the block, the display and writes to the note |
+| `dashboardRenderer.ts` | DOM construction |
+| `i18n.ts`, `format.ts` | French and English strings, amounts and currencies |
 
-## Règles
+## Rules
 
-- **Le bloc `budget` de la note est la seule source de vérité** : rien n'est stocké ailleurs, et les valeurs calculées n'y sont jamais écrites
-- **Ne jamais perdre les données de l'utilisateur** : le JSON peut être écrit à la main, donc chaque champ est vérifié à la lecture, et les champs inconnus sont conservés à la réécriture
-- **Compatibilité** : un nouveau champ est optionnel, les blocs existants doivent continuer à s'afficher
-- **Logique testable sans Obsidian** : ne pas importer `obsidian` dans `blockIO`, `budgetMath`, `budgetMutations`, `format` ni `i18n`, car les tests tournent sous Node
-- **Textes** : toujours via `t()`, en français et en anglais
-- **Mobile** : le plugin marche aussi sur téléphone, donc pas d'API Node ou Electron, et rien d'accessible uniquement au survol
-- Le README et le CHANGELOG sont en anglais
+- **The note's `budget` block is the single source of truth**: nothing is stored elsewhere, and computed values are never written to it
+- **Never lose user data**: the JSON can be written by hand, so every field is checked when read, and unknown fields are preserved when the block is rewritten
+- **Compatibility**: new fields are optional, existing blocks must keep rendering
+- **Logic testable without Obsidian**: do not import `obsidian` in `blockIO`, `budgetMath`, `budgetMutations`, `format` or `i18n`, because the tests run under Node
+- **Strings**: always through `t()`, in both French and English
+- **Mobile**: the plugin also runs on phones, so no Node or Electron API, and nothing reachable only on hover
+- Documentation (README, CHANGELOG, this file) is written in English
 
-## Commandes
+## Commands
 
-`npm run dev` (esbuild en continu), `npm run typecheck`, `npm run lint` (règles officielles d'Obsidian), `npm test`, `npm run build`. La CI lance les quatre dernières.
+`npm run dev` (esbuild in watch mode), `npm run typecheck`, `npm run lint` (official Obsidian rules), `npm test`, `npm run build`. CI runs the last four.
 
-## Git et publication
+## Git and releases
 
-- Une branche et une PR par fonctionnalité, vers `develop`
-- Release : version dans `manifest.json` et `package.json`, entrée dans `CHANGELOG.md`, PR `develop` → `main`, puis tag `X.Y.Z` **sans `v`** sur `main`. Le tag doit être égal à la version de `manifest.json`, sinon le workflow `cd.yml` échoue
-- `main` reste la branche par défaut sur GitHub : Obsidian y lit `manifest.json` pour détecter les mises à jour
+- One branch and one PR per feature, targeting `develop`
+- Release: bump the version in `manifest.json` and `package.json`, add a `CHANGELOG.md` entry, open a PR `develop` → `main`, then push a tag `X.Y.Z` **without a `v`** on `main`. The tag must match the version in `manifest.json`, otherwise the `cd.yml` workflow fails
+- `main` stays the default branch on GitHub: Obsidian reads `manifest.json` there to detect updates
